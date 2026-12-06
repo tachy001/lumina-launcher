@@ -8,7 +8,7 @@ import { createInterface } from 'node:readline';
 import { once } from 'node:events';
 import { mkdtemp, mkdir, readFile, writeFile, stat } from 'node:fs/promises';
 import { resolve, join, sep, extname } from 'node:path';
-import { emphasized } from '../frontend/src/motion.ts';
+import { emphasized } from '../frontend/src/utils/motion.ts';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { localImportFixtures } from './local-import-fixtures.mjs';

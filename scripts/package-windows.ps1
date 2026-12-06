@@ -33,7 +33,7 @@ if ($BinaryRevision) {
 }
 $taskDirty = [bool](& git -C $taskRoot status --porcelain)
 $taskManifest = @{
-  product = 'Aster Launcher'
+  product = 'Lumina Launcher'
   preview = $true
   source_revision = $taskBinaryRevision
   packaging_revision = $taskRevision
@@ -46,7 +46,7 @@ $taskManifest = @{
 $taskUtf8 = New-Object System.Text.UTF8Encoding($false)
 [IO.File]::WriteAllText((Join-Path $taskOutput 'build-info.json'), ($taskManifest | ConvertTo-Json -Depth 5), $taskUtf8)
 $taskFiles = @(($taskNames + 'build-info.json') | ForEach-Object { Join-Path $taskOutput $_ })
-$taskArchive = Join-Path $taskRoot ('dist/aster-launcher-windows-x64-' + $taskRevision.Substring(0, 7) + '.zip')
+$taskArchive = Join-Path $taskRoot ('dist/lumina-launcher-windows-x64-' + $taskRevision.Substring(0, 7) + '.zip')
 Compress-Archive -LiteralPath $taskFiles -DestinationPath $taskArchive -Force
 Write-Output $taskOutput
 Write-Output $taskArchive

@@ -1,36 +1,79 @@
 {
-  "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Aster Launcher",
-  "version": "0.3.14",
-  "identifier": "org.rusthmcl.launcher",
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "Lumina Launcher",
+  "version": "1.0.0",
+  "identifier": "com.lumina.launcher",
   "build": {
+    "frontendDist": "../out",
+    "devUrl": "http://localhost:3000",
     "beforeDevCommand": "npm run dev",
-    "devUrl": "http://localhost:1420",
-    "beforeBuildCommand": "npm run build",
-    "frontendDist": "../web-dist"
+    "beforeBuildCommand": "npm run build"
   },
   "app": {
-    "macOSPrivateApi": true,
-    "windows": [
-      {
-        "label": "main",
-        "title": "星屿 Aster",
-        "width": 1080,
-        "height": 700,
-        "minWidth": 800,
-        "minHeight": 560,
-        "decorations": false,
-        "transparent": true,
-        "backgroundColor": "#00000000"
-      }
-    ],
     "security": {
-      "csp": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src ipc: http://ipc.localhost",
-      "devCsp": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src ipc: http://ipc.localhost http://localhost:1420 ws://localhost:1420 http://127.0.0.1:1420 ws://127.0.0.1:1420"
+      "csp": null,
+      "assetProtocol": {
+        "enable": true,
+        "scope": [
+          "**",
+          "**/.*/**",
+          "**/.*/**/.*/**"
+        ]
+      }
     }
   },
   "bundle": {
-    "active": false,
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.icns", "icons/icon.ico"]
+    "active": true,
+    "targets": [
+      "deb",
+      "rpm",
+      "nsis",
+      "app"
+    ],
+    "category": "Game",
+    "copyright": "Copyright © 2026 Lumina Launcher Contributors",
+    "icon": [
+      "assets/icons/32x32.png",
+      "assets/icons/64x64.png",
+      "assets/icons/128x128.png",
+      "assets/icons/128x128@2x.png",
+      "assets/icons/icon.icns",
+      "assets/icons/icon.ico",
+      "assets/icons/icon.png"
+    ],
+    "licenseFile": "../LICENSE",
+    "license": "GPLv3",
+    "fileAssociations": [
+      {
+        "ext": [
+          "mrpack"
+        ],
+        "name": "Modrinth Modpack",
+        "description": "Modrinth Modpack File",
+        "role": "Editor",
+        "mimeType": "application/zip",
+        "rank": "Default"
+      }
+    ],
+    "resources": {
+      "assets/skins/*": "assets/skins/",
+      "assets/game/*": "assets/game/",
+      "assets/icons/icon.ico": "assets/icons/icon.ico",
+      "assets/icons/icon.png": "assets/icons/icon.png",
+      "assets/icons/variants/square.png": "assets/icons/variants/square.png",
+      "assets/db/*": "assets/db/"
+    }
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": [
+          "lumina"
+        ]
+      }
+    },
+    "fs": {
+      "requireLiteralLeadingDot": false
+    }
   }
 }

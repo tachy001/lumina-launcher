@@ -35,8 +35,8 @@ const html = `<!doctype html><html><head><meta charset="utf-8"></head><body>
 <div class="launcher" style="display:block;height:100vh;overflow:auto;padding:24px"><div id="fixture"></div></div>
 <script type="module">
 import {createApp,reactive,h} from 'vue';
-import Console from '/frontend/src/LaunchConsole.vue';
-import '/frontend/src/style.css';import '/frontend/src/aster.css';
+import Console from '/frontend/src/pages/LaunchConsole.vue';
+import '/frontend/src/styles/style.css';import '/frontend/src/styles/aster.css';
 const task=reactive(${JSON.stringify(task).replaceAll('<', '\\u003c')});
 window.__consoleFixture={task,recovered:[]};
 window.__TAURI_INTERNALS__={invoke:async()=>null};

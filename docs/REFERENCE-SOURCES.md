@@ -6,6 +6,7 @@
 
 - 主参考：项目相邻目录 `../HMCL-main/`；具体还原进度见 `HMCL-PARITY.md`。
 - 补充参考：用户提供的 `../PCL-main/`，即 `D:\FTP\codex\rust-hmcl\PCL-main`。
+- 架构与核心复用来源：`../SJMCL/`（`https://github.com/UNIkeEN/SJMCL`，GPL-3.0 + Section 7 附加条款）。星屿 Aster Launcher 的 `src-tauri/` Rust 后端与 `src/` Next.js + Chakra UI 前端底座基于 SJMCL 适配构建，已移除其统计上报代码。
 - PCL 来源说明：其 README 指向 `https://github.com/Meloong-Git/PCL/`，作者为龙腾猫跃及相关贡献者。本轮只阅读、建立索引，没有移入 PCL 源码、图标或其他素材。
 
 ## PCL 对照入口

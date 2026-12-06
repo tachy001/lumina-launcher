@@ -1,31 +1,57 @@
 {
-  "name": "rust-hmcl-ui",
+  "name": "lumina-launcher",
+  "version": "1.0.0",
   "private": true,
-  "version": "0.3.14",
-  "type": "module",
+  "browserslist": [
+    "Safari >= 14"
+  ],
   "scripts": {
-    "dev": "vite --host 127.0.0.1",
-    "build": "vue-tsc --noEmit && vite build",
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "start": "next start",
     "tauri": "tauri",
-    "desktop": "tauri dev",
-    "test:ui": "node scripts/test-web-ui.mjs",
-    "test:console": "node scripts/test-launch-console.mjs",
-    "test:native": "node scripts/test-native-ui.mjs",
-    "test:platform": "node scripts/test-platform-ui.mjs",
-    "package:platform": "node scripts/package-platform.mjs",
-    "format:check": "prettier --check frontend scripts/*.mjs vite.config.ts tsconfig.json package.json src-tauri/*.json src-tauri/capabilities/*.json"
+    "desktop": "tauri dev"
   },
   "dependencies": {
-    "@tauri-apps/api": "^2.12.4",
-    "vue": "^3.5.44"
+    "@chakra-ui/react": ">=2.8.2 <3.0.0",
+    "@chakra-ui/theme-tools": "^2.2.6",
+    "@emotion/react": "^11.11.4",
+    "@emotion/styled": "^11.11.5",
+    "@tauri-apps/api": "~2.12.2",
+    "@tauri-apps/plugin-clipboard-manager": "~2.4.1",
+    "@tauri-apps/plugin-deep-link": "~2.6.1",
+    "@tauri-apps/plugin-dialog": "~2.8.1",
+    "@tauri-apps/plugin-fs": "~2.6.0",
+    "@tauri-apps/plugin-http": "~2.8.1",
+    "@tauri-apps/plugin-log": "~2.10.0",
+    "@tauri-apps/plugin-opener": "~2.7.0",
+    "@tauri-apps/plugin-os": "~2.4.0",
+    "@tauri-apps/plugin-window-state": "~2.5.0",
+    "framer-motion": "^12.40.0",
+    "fuse.js": "^7.3.0",
+    "i18next": "^26.3.4",
+    "masonic": "^4.0.1",
+    "next": "16.4.5",
+    "react": "^18",
+    "react-dom": "^18",
+    "react-i18next": "^15.1.1",
+    "react-icons": "^5.4.0",
+    "react-markdown": "^10.1.0",
+    "react-spinners": "^0.14.1",
+    "react-virtualized": "^9.22.6",
+    "remark-gfm": "^4.0.1",
+    "skinview3d": "^3.1.0"
   },
   "devDependencies": {
-    "@playwright/test": "^1.64.1",
-    "@tauri-apps/cli": "^2.12.3",
-    "@vitejs/plugin-vue": "^6.0.10",
-    "prettier": "^3.9.10",
-    "typescript": "^5.9.3",
-    "vite": "^8.3.4",
-    "vue-tsc": "^3.3.13"
+    "@next/bundle-analyzer": "16.3.0",
+    "@tauri-apps/cli": "~2.12.1",
+    "@types/node": "^20",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "@types/react-virtualized": "^9.22.0",
+    "typescript": "^5"
+  },
+  "overrides": {
+    "mdast-util-gfm-autolink-literal": "2.0.0"
   }
 }
