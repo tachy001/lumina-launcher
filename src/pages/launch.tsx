@@ -38,12 +38,19 @@ const LaunchPage = () => {
       <VStack align="start" justify="space-between" flex="1" minW={0} spacing={4}>
         <HomeWidgetContainer maxWidth={maxWidgetWidth} />
 
-        <AdvancedCard level="back" px={2} py={1.5} borderRadius="full">
-          <HStack spacing={1}>
+        <AdvancedCard
+          level="back"
+          px={2.5}
+          py={1.5}
+          borderRadius="var(--md-sys-shape-corner-full)"
+        >
+          <HStack spacing={1.5}>
             <Button
               size="xs"
-              variant="ghost"
-              borderRadius="full"
+              variant="subtle"
+              borderRadius="var(--md-sys-shape-corner-full)"
+              px={3}
+              h="30px"
               leftIcon={<Icon as={LuFolderPlus} />}
               onClick={() => router.push("/instances/add-import")}
             >
@@ -51,8 +58,10 @@ const LaunchPage = () => {
             </Button>
             <Button
               size="xs"
-              variant="ghost"
-              borderRadius="full"
+              variant="subtle"
+              borderRadius="var(--md-sys-shape-corner-full)"
+              px={3}
+              h="30px"
               leftIcon={<Icon as={LuCompass} />}
               onClick={() => router.push("/discover")}
             >
@@ -60,8 +69,10 @@ const LaunchPage = () => {
             </Button>
             <Button
               size="xs"
-              variant="ghost"
-              borderRadius="full"
+              variant="subtle"
+              borderRadius="var(--md-sys-shape-corner-full)"
+              px={3}
+              h="30px"
               leftIcon={<Icon as={LuSearch} />}
               onClick={() => openSharedModal("spotlight-search")}
             >

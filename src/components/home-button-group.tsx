@@ -198,7 +198,7 @@ const HomeButtonGroup = () => {
           <VStack
             spacing={1.5}
             w="100%"
-            color="white"
+            color="var(--md-sys-color-on-primary)"
             position="relative"
             zIndex={2}
           >

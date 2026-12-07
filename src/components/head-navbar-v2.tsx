@@ -62,24 +62,12 @@ const HeadNavBar = () => {
   const navListRef = useRef<HTMLDivElement | null>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  // tab color settings (we do not use chakra's Tab here because lack of dark style support and indicator animation)
-  const unselectTabColor = useColorModeValue("gray.600", "gray.400");
-  const selectedTextColor = useColorModeValue(
-    `${primaryColor}.700`,
-    `${primaryColor}.100`
-  );
-  const indicatorBg = useColorModeValue(
-    `var(--chakra-colors-${primaryColor}-100)`,
-    `var(--chakra-colors-${primaryColor}-700)`
-  );
-  const indicatorBorder = useColorModeValue(
-    `var(--chakra-colors-${primaryColor}-200)`,
-    `var(--chakra-colors-${primaryColor}-500)`
-  );
-  const hoverBg = useColorModeValue(
-    `var(--chakra-colors-${primaryColor}-50)`,
-    "rgba(255, 255, 255, 0.08)"
-  );
+  // tab color settings using Material 3 tokens
+  const unselectTabColor = "var(--md-sys-color-on-surface-variant)";
+  const selectedTextColor = "var(--md-sys-color-on-secondary-container)";
+  const indicatorBg = "var(--md-sys-color-secondary-container)";
+  const indicatorBorder = "transparent";
+  const hoverBg = "color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent)";
 
   const navList = useMemo<
     Array<{
@@ -203,9 +191,10 @@ const HeadNavBar = () => {
     <Flex justify="center" p={4}>
       <AdvancedCard
         level="back"
-        pl={8}
-        pr={isDownloadIndicatorShown ? 4 : 8}
+        pl={6}
+        pr={isDownloadIndicatorShown ? 4 : 6}
         py={2}
+        borderRadius="var(--md-sys-shape-corner-full)"
         className={`animated-card ${isAnimating ? "animate" : ""}`}
       >
         <HStack spacing={4} h="100%">

@@ -70,11 +70,8 @@ const WindowTitlebar = () => {
   const [isMainWindow, setIsMainWindow] = useState(true);
   const [windowTitle, setWindowTitle] = useState("");
 
-  const titlebarBg = useColorModeValue("whiteAlpha.600", "blackAlpha.500");
-  const titlebarBorderColor = useColorModeValue(
-    "blackAlpha.200",
-    "whiteAlpha.300"
-  );
+  const titlebarBg = "var(--md-sys-color-surface-glass-strong)";
+  const titlebarBorderColor = "var(--md-sys-color-outline-variant)";
 
   useEffect(() => {
     if (typeof window === "undefined") return;

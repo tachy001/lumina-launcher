@@ -1,3 +1,4 @@
+@import 'm3-tokens.css';
 @import 'fonts.css';
 @import 'animations.css';
 
@@ -39,20 +40,20 @@ body img {
 }
 
 ::-webkit-scrollbar-thumb {
-  border-radius: 2px;
-  background-color: var(--chakra-colors-blackAlpha-300);
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--md-sys-color-outline-variant);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: var(--chakra-colors-blackAlpha-500);
+  background-color: var(--md-sys-color-outline);
 }
 
 [data-theme="dark"] ::-webkit-scrollbar-thumb {
-  background-color: var(--chakra-colors-whiteAlpha-500);
+  background-color: var(--md-sys-color-outline-variant);
 }
 
 [data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
-  background-color: var(--chakra-colors-whiteAlpha-700);
+  background-color: var(--md-sys-color-outline);
 }
 
 
@@ -62,7 +63,7 @@ body img {
 }
 
 .secondary-text {
-  color: var(--chakra-colors-gray-500);
+  color: var(--md-sys-color-on-surface-variant);
   line-height: var(--chakra-lineHeights-4);
 }
 

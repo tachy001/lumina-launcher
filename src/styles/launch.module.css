@@ -1,38 +1,37 @@
 .launch-button {
   height: 4.5rem !important;
   width: 14.5rem !important;
-  border-radius: var(--chakra-radii-xl) !important;
-  background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 55%, #38bdf8 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.42) !important;
-  box-shadow:
-    0 10px 28px rgba(37, 99, 235, 0.34),
-    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  border-radius: var(--md-sys-shape-corner-large) !important;
+  background: var(--md-sys-color-primary) !important;
+  color: var(--md-sys-color-on-primary) !important;
+  border: none !important;
+  box-shadow: var(--md-sys-elevation-level3);
   transition:
-    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1),
-    filter 0.22s ease;
+    transform 220ms var(--md-sys-motion-easing-emphasized),
+    box-shadow 220ms var(--md-sys-motion-easing-emphasized),
+    background-color 180ms var(--md-sys-motion-easing-standard);
   will-change: transform;
 }
 
 .launch-button:hover {
   transform: translateY(-2px);
-  filter: brightness(1.06);
+  background: color-mix(in srgb, var(--md-sys-color-on-primary) 8%, var(--md-sys-color-primary)) !important;
   box-shadow:
-    0 14px 32px rgba(37, 99, 235, 0.44),
-    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    0 6px 12px 4px rgba(0, 0, 0, 0.14),
+    0 2px 4px rgba(0, 0, 0, 0.18);
 }
 
 .launch-button:active {
   transform: scale(0.98);
-  box-shadow:
-    0 6px 16px rgba(37, 99, 235, 0.36),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  background: color-mix(in srgb, var(--md-sys-color-on-primary) 12%, var(--md-sys-color-primary)) !important;
+  box-shadow: var(--md-sys-elevation-level1);
 }
 
 .selected-user-card {
   height: 4.5rem !important;
   width: 10.5rem !important;
-  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: var(--md-sys-shape-corner-large) !important;
+  transition: transform 220ms var(--md-sys-motion-easing-emphasized);
 }
 
 .selected-user-card:hover {
