@@ -556,10 +556,11 @@ pub enum PermissionOperation {
 /// manage_permissions_unix("/path/to/your/file", 0o111, PermissionOperation::Downgrade)?;
 /// manage_permissions_unix("/path/to/your/file", 0o755, PermissionOperation::Exact)?;
 /// ```
+#[allow(unused_variables)]
 pub fn manage_permissions_unix<P>(
-  _path: P,
-  _perm_mask: u32,
-  _operation: PermissionOperation,
+  path: P,
+  perm_mask: u32,
+  operation: PermissionOperation,
 ) -> LauncherResult<()>
 where
   P: AsRef<Path>,
