@@ -1,4 +1,3 @@
-use serde_json::{Value, json};
 use lumina_types::error::LauncherError;
 use lumina_types::error::LauncherResult;
 use lumina_types::storage::Storage;
@@ -7,7 +6,6 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use tauri::path::BaseDirectory;
 use tauri::{AppHandle, Manager};
-use tauri_plugin_http::reqwest;
 use tauri_plugin_opener::reveal_item_in_dir;
 
 use crate::download::{has_active_downloads, submit_java_download_group};

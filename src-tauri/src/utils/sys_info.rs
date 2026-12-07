@@ -2,7 +2,6 @@
 use lumina_types::error::{LauncherError, LauncherResult};
 use std::net::{SocketAddr, TcpListener};
 use systemstat::{Platform, saturating_sub_bytes};
-use tauri_plugin_http::reqwest;
 use tauri_plugin_os::locale;
 
 use crate::launcher_config::models::MemoryInfo;

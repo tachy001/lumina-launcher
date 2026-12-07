@@ -22,7 +22,7 @@ jobs:
           - os: ubuntu-24.04
             name: linux-x64
             arch: x64
-          - os: macos-14
+          - os: macos-15
             name: macos-arm64
             arch: arm64
           - os: macos-15-intel
@@ -46,22 +46,26 @@ jobs:
         run: npm install --legacy-peer-deps
       - name: Build Windows application
         if: runner.os == 'Windows'
+        shell: bash
         run: |
           npm run tauri build -- --no-bundle
           mkdir -p dist
           cp src-tauri/target/release/lumina-launcher.exe dist/Lumina-Launcher-windows-x64.exe
       - name: Build macOS application
         if: runner.os == 'macOS'
+        shell: bash
         run: |
           npm run tauri build -- --bundles dmg
           mkdir -p dist
           cp src-tauri/target/release/bundle/dmg/*.dmg "dist/Lumina-Launcher-macos-${{ matrix.arch }}.dmg"
       - name: Build Linux application
         if: runner.os == 'Linux'
+        shell: bash
         run: |
           npm run tauri build -- --bundles deb
           mkdir -p dist
           cp src-tauri/target/release/bundle/deb/*.deb dist/Lumina-Launcher-linux-x64.deb
+          cp src-tauri/target/release/lumina-launcher dist/Lumina-Launcher-linux-x64
       - name: Upload release package
         uses: actions/upload-artifact@v4
         with:

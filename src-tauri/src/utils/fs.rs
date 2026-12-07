@@ -557,9 +557,9 @@ pub enum PermissionOperation {
 /// manage_permissions_unix("/path/to/your/file", 0o755, PermissionOperation::Exact)?;
 /// ```
 pub fn manage_permissions_unix<P>(
-  path: P,
-  perm_mask: u32,
-  operation: PermissionOperation,
+  _path: P,
+  _perm_mask: u32,
+  _operation: PermissionOperation,
 ) -> LauncherResult<()>
 where
   P: AsRef<Path>,

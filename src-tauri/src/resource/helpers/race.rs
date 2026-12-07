@@ -46,7 +46,7 @@ where
       let secondary_fut = fetch(sources[1]);
       tokio::pin!(secondary_fut);
 
-      let mut last_err: Option<LauncherError> = None;
+      let mut last_err: Option<LauncherError>;
       tokio::select! {
         res = &mut primary_fut => {
           match res {
