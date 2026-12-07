@@ -1,3 +1,5 @@
+#![allow(unused_imports, dead_code)]
+
 use serde_json::Value;
 use lumina_types::error::{LauncherError, LauncherResult};
 use std::fs;

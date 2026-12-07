@@ -324,6 +324,7 @@ pub async fn download_launcher_update(app: AppHandle, version: VersionMetaInfo) 
 }
 
 #[tauri::command]
+#[allow(unused_variables)]
 pub async fn install_launcher_update(
   app: AppHandle,
   downloaded_filename: String,

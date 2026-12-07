@@ -534,6 +534,7 @@ pub fn create_zip_from_dirs(paths: Vec<PathBuf>, zip_file_path: PathBuf) -> Laun
 
 /// Enum to define the permission operation
 #[derive(Debug)]
+#[allow(dead_code)]
 pub enum PermissionOperation {
   Upgrade,
   Downgrade,
@@ -556,7 +557,7 @@ pub enum PermissionOperation {
 /// manage_permissions_unix("/path/to/your/file", 0o111, PermissionOperation::Downgrade)?;
 /// manage_permissions_unix("/path/to/your/file", 0o755, PermissionOperation::Exact)?;
 /// ```
-#[allow(unused_variables)]
+#[allow(unused_variables, unreachable_code)]
 pub fn manage_permissions_unix<P>(
   path: P,
   perm_mask: u32,

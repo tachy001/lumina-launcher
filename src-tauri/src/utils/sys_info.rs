@@ -13,6 +13,7 @@ use crate::launcher_config::models::MemoryInfo;
 /// ```rust,ignore
 /// send_statistics("1.0.0".to_string(), "windows".to_string(), "sha256".to_string()).await;
 /// ```
+#[allow(dead_code)]
 pub async fn send_statistics(_version: String, _os: String, _sha256: String) {
   // Telemetry disabled in Lumina Launcher.
 }

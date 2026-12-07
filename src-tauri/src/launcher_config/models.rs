@@ -454,6 +454,7 @@ impl Storage for LauncherConfig {
 
 #[derive(Debug, Display)]
 #[strum(serialize_all = "SCREAMING_SNAKE_CASE")]
+#[allow(dead_code)]
 pub enum LauncherConfigError {
   FetchError,
   InvalidCode,
