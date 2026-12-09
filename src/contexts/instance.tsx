@@ -1,6 +1,6 @@
 import { open } from "@tauri-apps/plugin-dialog";
 import { openPath } from "@tauri-apps/plugin-opener";
-import { useRouter } from "next/router";
+import { useParams } from "react-router-dom";
 import React, {
   createContext,
   useCallback,
@@ -87,7 +87,8 @@ export const InstanceContext = createContext<InstanceContextType | undefined>(
 export const InstanceContextProvider: React.FC<{
   children: React.ReactNode;
 }> = ({ children }) => {
-  const router = useRouter();
+  const { id } = useParams<{ id: string }>();
+  const router = { isReady: true, query: { id } };
   const toast = useToast();
   const { getInstanceList } = useGlobalData();
   const { setInstanceList } = useGlobalDataDispatch();

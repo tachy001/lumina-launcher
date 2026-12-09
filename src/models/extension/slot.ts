@@ -1,4 +1,4 @@
-import type { ButtonProps } from "@chakra-ui/react";
+import type { ButtonProps } from "@/ui/extension-compat";
 import type { MouseEventHandler } from "react";
 import type { IconType } from "react-icons";
 import { type ExtensionSlotKey, ExtensionUISlotKey } from "@/enums/extension";

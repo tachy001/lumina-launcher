@@ -1,68 +1,161 @@
-import {
-  Center,
-  ToastId,
-  UseToastOptions,
-  useToast as chakraUseToast,
-  useColorModeValue,
-} from "@chakra-ui/react";
 import React, {
-  ReactNode,
   createContext,
   useCallback,
   useContext,
+  useState,
 } from "react";
-import { BeatLoader } from "react-spinners";
+import { LuCheck, LuInfo, LuTriangleAlert, LuX } from "react-icons/lu";
+import { IconButton } from "@/ui";
 
-interface ToastContextProviderProps {
-  children: ReactNode;
+export interface ToastOptions {
+  id?: string | number;
+  title?: React.ReactNode;
+  description?: React.ReactNode;
+  status?: "info" | "success" | "warning" | "error";
+  duration?: number | null;
+  isClosable?: boolean;
+}
+
+interface ToastItem extends ToastOptions {
+  id: string;
 }
 
 interface ToastContextType {
-  (options: UseToastOptions): ToastId;
+  toast: (options: ToastOptions) => string;
+  closeAll: () => void;
 }
 
-const ToastContext = createContext<ToastContextType | null>(null);
+const ToastContext = createContext<ToastContextType | undefined>(undefined);
 
-export const ToastContextProvider: React.FC<ToastContextProviderProps> = ({
+const STATUS_STYLE: Record<
+  NonNullable<ToastOptions["status"]>,
+  { bg: string; fg: string; icon: React.ReactNode }
+> = {
+  info: {
+    bg: "var(--md-sys-color-inverse-surface, #2f3036)",
+    fg: "var(--md-sys-color-inverse-on-surface, #f2f0f7)",
+    icon: <LuInfo size={16} />,
+  },
+  success: {
+    bg: "#14532d",
+    fg: "#f0fdf4",
+    icon: <LuCheck size={16} />,
+  },
+  warning: {
+    bg: "#78350f",
+    fg: "#fffbeb",
+    icon: <LuTriangleAlert size={16} />,
+  },
+  error: {
+    bg: "var(--md-sys-color-error)",
+    fg: "var(--md-sys-color-on-error)",
+    icon: <LuTriangleAlert size={16} />,
+  },
+};
+
+export const ToastContextProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const chakraToast = chakraUseToast();
-  const toastVariant = useColorModeValue("left-accent", "solid");
+  const [items, setItems] = useState<ToastItem[]>([]);
 
-  const customToast: ToastContextType = useCallback(
-    (options) => {
-      let id = chakraToast({
-        position: "bottom-left",
-        duration: options.status === "loading" ? null : 3000,
-        icon:
-          options.status === "loading" ? (
-            <Center h="100%" mt={0.5}>
-              <BeatLoader size={4} />
-            </Center>
-          ) : null,
-        variant: toastVariant,
-        isClosable: true,
-        containerStyle: {
-          minWidth: "2xs",
-          userSelect: "none",
-        },
-        ...options,
-      });
+  const dismiss = useCallback((id: string) => {
+    setItems((prev) => prev.filter((item) => item.id !== id));
+  }, []);
+
+  const toast = useCallback(
+    (options: ToastOptions) => {
+      const id = String(options.id ?? `${Date.now()}-${Math.random()}`);
+      setItems((prev) => [...prev.slice(-3), { ...options, id }]);
+      const duration = options.duration === undefined ? 3600 : options.duration;
+      if (duration !== null && duration > 0) {
+        window.setTimeout(() => dismiss(id), duration);
+      }
       return id;
     },
-    [chakraToast, toastVariant]
+    [dismiss]
   );
 
+  const closeAll = useCallback(() => {
+    setItems([]);
+  }, []);
+
   return (
-    <ToastContext.Provider value={customToast}>
+    <ToastContext.Provider value={{ toast, closeAll }}>
       {children}
+      {items.length > 0 && (
+        <div
+          style={{
+            position: "fixed",
+            bottom: 20,
+            left: "50%",
+            transform: "translateX(-50%)",
+            zIndex: 1400,
+            display: "flex",
+            flexDirection: "column",
+            gap: 8,
+            maxWidth: 440,
+            width: "calc(100vw - 32px)",
+            pointerEvents: "none",
+          }}
+        >
+          {items.map((item) => {
+            const theme = STATUS_STYLE[item.status ?? "info"];
+            return (
+              <div
+                key={item.id}
+                style={{
+                  pointerEvents: "auto",
+                  display: "flex",
+                  alignItems: "flex-start",
+                  gap: 10,
+                  padding: "11px 14px",
+                  borderRadius: "var(--md-sys-shape-corner-medium)",
+                  backgroundColor: theme.bg,
+                  color: theme.fg,
+                  boxShadow: "var(--md-sys-elevation-level3)",
+                }}
+              >
+                <span style={{ marginTop: 2, flexShrink: 0 }}>{theme.icon}</span>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  {item.title && (
+                    <div style={{ fontSize: 13.5, fontWeight: 600 }}>
+                      {item.title}
+                    </div>
+                  )}
+                  {item.description && (
+                    <div style={{ fontSize: 12.5, opacity: 0.9, marginTop: 2 }}>
+                      {item.description}
+                    </div>
+                  )}
+                </div>
+                <IconButton
+                  size="sm"
+                  icon={<LuX />}
+                  label="Dismiss"
+                  onClick={() => dismiss(item.id)}
+                  style={{ color: theme.fg }}
+                />
+              </div>
+            );
+          })}
+        </div>
+      )}
     </ToastContext.Provider>
   );
 };
 
-export const useToast = (): ToastContextType => {
-  const context = useContext(ToastContext);
-  if (!context)
-    throw new Error("useToast must be used within a ToastContextProvider");
-  return context;
+export const useToast = () => {
+  const ctx = useContext(ToastContext);
+  if (!ctx) {
+    throw new Error("useToast must be used within ToastContextProvider");
+  }
+  return ctx.toast;
+};
+
+export const useToastControls = () => {
+  const ctx = useContext(ToastContext);
+  if (!ctx) {
+    throw new Error("useToastControls must be used within ToastContextProvider");
+  }
+  return ctx;
 };

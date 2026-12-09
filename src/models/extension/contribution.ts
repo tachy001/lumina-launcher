@@ -1,4 +1,4 @@
-import type { ModalProps } from "@chakra-ui/react";
+import type { ModalProps } from "@/ui/extension-compat";
 import type React from "react";
 import type { ExtensionInfo } from "./index";
 

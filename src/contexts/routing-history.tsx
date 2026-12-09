@@ -1,5 +1,5 @@
-import { useRouter } from "next/router";
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 
 type RoutingHistoryContextType = {
   history: string[];
@@ -17,20 +17,19 @@ export const RoutingHistoryContextProvider: React.FC<{
   children: React.ReactNode;
 }> = ({ children }) => {
   const [history, setHistory] = useState<string[]>([]);
-
-  const router = useRouter();
+  const location = useLocation();
+  const asPath = `${location.pathname}${location.search}`;
 
   useEffect(() => {
-    if (!router.isReady) return;
     setHistory((prev) => {
-      if (prev[prev.length - 1] === router.asPath) return prev;
+      if (prev[prev.length - 1] === asPath) return prev;
       if (prev.length < MAX_ROUTING_HISTORY) {
-        return [...prev, router.asPath];
+        return [...prev, asPath];
       }
-      return [...prev.slice(1), router.asPath];
+      return [...prev.slice(1), asPath];
     });
-    if (window.logger) logger.info("Frontend navigated to:", router.asPath);
-  }, [router.isReady, router.asPath]);
+    if (window.logger) logger.info("Frontend navigated to:", asPath);
+  }, [asPath]);
 
   const removeHistory = (prefix: string) => {
     setHistory((prev) => prev.filter((route) => !route.startsWith(prefix)));

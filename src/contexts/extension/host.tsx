@@ -1,10 +1,10 @@
-import * as ChakraUI from "@chakra-ui/react";
+import * as ChakraUI from "@/ui/extension-compat";
 import { convertFileSrc, invoke as tauriInvoke } from "@tauri-apps/api/core";
 import { join } from "@tauri-apps/api/path";
 import { fetch as tauriFetch } from "@tauri-apps/plugin-http";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { t } from "i18next";
-import { useRouter } from "next/router";
+import { useLocation, useNavigate } from "react-router-dom";
 import React, {
   createContext,
   useCallback,
@@ -15,15 +15,19 @@ import React, {
   useState,
   useSyncExternalStore,
 } from "react";
-import Editable from "@/components/common/editable";
-import { FormattedMCText } from "@/components/common/formatted-mc-text";
-import MarkdownContainer from "@/components/common/markdown-container";
-import { MenuSelector } from "@/components/common/menu-selector";
-import { OptionItem, OptionItemGroup } from "@/components/common/option-item";
-import { Section } from "@/components/common/section";
-import Segmented from "@/components/common/segmented";
-import { WrapCard, WrapCardGroup } from "@/components/common/wrap-card";
-import ExtensionContributionWrapper from "@/components/extension/contribution-wrapper";
+import {
+  Card as Editable,
+  Card as FormattedMCText,
+  Card as MarkdownContainer,
+  Select as MenuSelector,
+  OptionRow as OptionItem,
+  Card as OptionItemGroup,
+  Card as Section,
+  SegmentedButton as Segmented,
+  Card as WrapCard,
+  Card as WrapCardGroup,
+  Box as ExtensionContributionWrapper,
+} from "@/ui/extension-compat";
 import { useLauncherConfig } from "@/contexts/config";
 import { useGlobalData } from "@/contexts/global-data";
 import { useSharedModals } from "@/contexts/shared-modal";
@@ -347,7 +351,31 @@ const parseRouteQuery = (): ExtensionAbilityData["routeQuery"] => {
 export const ExtensionHostContextProvider: React.FC<{
   children: React.ReactNode;
 }> = ({ children }) => {
-  const router = useRouter();
+  const location = useLocation();
+  const routerNavigate = useNavigate();
+  const router = useMemo(
+    () => ({
+      pathname: location.pathname,
+      asPath: `${location.pathname}${location.search}`,
+      isReady: true,
+      query: Object.fromEntries(new URLSearchParams(location.search).entries()),
+      back: () => routerNavigate(-1),
+      push: (target: string | { pathname: string; query?: Record<string, any> }) => {
+        if (typeof target === "string") {
+          routerNavigate(target);
+          return;
+        }
+        const search = target.query
+          ? `?${new URLSearchParams(
+              Object.entries(target.query).map(([k, v]) => [k, String(v)])
+            ).toString()}`
+          : "";
+        routerNavigate(`${target.pathname}${search}`);
+      },
+      replace: (target: string) => routerNavigate(target, { replace: true }),
+    }),
+    [location.pathname, location.search, routerNavigate]
+  );
 
   if (router.pathname === "/standalone/game-log") {
     return <>{children}</>;
@@ -363,7 +391,31 @@ export const ExtensionHostContextProvider: React.FC<{
 const ActiveExtensionHostContextProvider: React.FC<{
   children: React.ReactNode;
 }> = ({ children }) => {
-  const router = useRouter();
+  const location = useLocation();
+  const routerNavigate = useNavigate();
+  const router = useMemo(
+    () => ({
+      pathname: location.pathname,
+      asPath: `${location.pathname}${location.search}`,
+      isReady: true,
+      query: Object.fromEntries(new URLSearchParams(location.search).entries()),
+      back: () => routerNavigate(-1),
+      push: (target: string | { pathname: string; query?: Record<string, any> }) => {
+        if (typeof target === "string") {
+          routerNavigate(target);
+          return;
+        }
+        const search = target.query
+          ? `?${new URLSearchParams(
+              Object.entries(target.query).map(([k, v]) => [k, String(v)])
+            ).toString()}`
+          : "";
+        routerNavigate(`${target.pathname}${search}`);
+      },
+      replace: (target: string) => routerNavigate(target, { replace: true }),
+    }),
+    [location.pathname, location.search, routerNavigate]
+  );
   const { config, update } = useLauncherConfig();
   const { selectedPlayer, selectedInstance, getPlayerList, getInstanceList } =
     useGlobalData();

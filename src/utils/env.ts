@@ -1,6 +1,9 @@
-export const isDev = process.env.NODE_ENV === "development";
+export const isDev =
+  typeof import.meta !== "undefined" && (import.meta as any).env
+    ? Boolean((import.meta as any).env.DEV)
+    : false;
 
-export const isProd = process.env.NODE_ENV === "production";
+export const isProd = !isDev;
 
 export const checkFrontendCompatibility = () => {
   const checkList = [

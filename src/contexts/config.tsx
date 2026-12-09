@@ -1,4 +1,4 @@
-import { ColorModeScript, useColorMode } from "@chakra-ui/react";
+import { useM3Theme } from "@/ui/theme";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { appDataDir } from "@tauri-apps/api/path";
 import i18n from "i18next";
@@ -44,7 +44,7 @@ export const LauncherConfigContextProvider: React.FC<{
   children: React.ReactNode;
 }> = ({ children }) => {
   const toast = useToast();
-  const { colorMode, toggleColorMode } = useColorMode();
+  const { colorMode, setColorMode, setSeedColor } = useM3Theme();
 
   const [config, setConfig] = useState<LauncherConfig>(defaultConfig);
   const language = config.general.general.language;
@@ -139,7 +139,7 @@ export const LauncherConfigContextProvider: React.FC<{
       } else {
         target = userSelectedColorMode;
       }
-      if (target !== colorMode) toggleColorMode();
+      if (target !== colorMode) setColorMode(target);
     };
 
     applyColorMode();
@@ -148,7 +148,11 @@ export const LauncherConfigContextProvider: React.FC<{
       media.addEventListener("change", applyColorMode);
       return () => media.removeEventListener("change", applyColorMode);
     }
-  }, [userSelectedColorMode, colorMode, toggleColorMode]);
+  }, [userSelectedColorMode, colorMode, setColorMode]);
+
+  useEffect(() => {
+    setSeedColor(config.appearance.theme.primaryColor || "blue");
+  }, [config.appearance.theme.primaryColor, setSeedColor]);
 
   // Resolve the same wallpaper for the layout and liquid glass sampling.
   useEffect(() => {
@@ -224,7 +228,6 @@ export const LauncherConfigContextProvider: React.FC<{
         handleCheckLauncherUpdate,
       }}
     >
-      <ColorModeScript initialColorMode={userSelectedColorMode} />
       {children}
     </LauncherConfigContext.Provider>
   );

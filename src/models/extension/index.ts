@@ -1,4 +1,4 @@
-import type { ToastId, UseToastOptions } from "@chakra-ui/react";
+import type { ToastId, UseToastOptions } from "@/ui/extension-compat";
 import type React from "react";
 import type { Player } from "@/models/account";
 import type { LauncherConfig } from "@/models/config";
