@@ -43,6 +43,7 @@ import {
   Dialog,
   EmptyState,
   IconButton,
+  LoaderIcon,
   OptionRow,
   Select,
   Slider,
@@ -137,20 +138,27 @@ export const InstancesListPage: React.FC = () => {
                     borderColor: isSelected ? "var(--md-sys-color-primary)" : undefined,
                   }}
                 >
-                  <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
-                    <div style={{ minWidth: 0 }}>
-                      <div className="ellipsis-text" style={{ fontWeight: 600, fontSize: 14.5 }}>
-                        {inst.name}
-                      </div>
-                      <div style={{ display: "flex", gap: 6, marginTop: 6, flexWrap: "wrap" }}>
-                        <Tag tone="primary">{inst.version}</Tag>
-                        {hasLoader && (
-                          <Tag tone="secondary">
-                            {inst.modLoader.loaderType}
-                            {inst.modLoader.version ? ` ${inst.modLoader.version}` : ""}
-                          </Tag>
-                        )}
-                        {inst.optifine && <Tag tone="neutral">OptiFine</Tag>}
+                  <div style={{ display: "flex", justifyContent: "space-between", gap: 10, alignItems: "flex-start" }}>
+                    <div style={{ display: "flex", gap: 10, minWidth: 0, flex: 1 }}>
+                      <LoaderIcon
+                        loaderType={inst.modLoader.loaderType}
+                        optifine={Boolean(inst.optifine)}
+                        size={40}
+                      />
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <div className="ellipsis-text" style={{ fontWeight: 600, fontSize: 14.5 }}>
+                          {inst.name}
+                        </div>
+                        <div style={{ display: "flex", gap: 6, marginTop: 6, flexWrap: "wrap" }}>
+                          <Tag tone="primary">{inst.version}</Tag>
+                          {hasLoader && (
+                            <Tag tone="secondary">
+                              {inst.modLoader.loaderType}
+                              {inst.modLoader.version ? ` ${inst.modLoader.version}` : ""}
+                            </Tag>
+                          )}
+                          {inst.optifine && <Tag tone="neutral">OptiFine</Tag>}
+                        </div>
                       </div>
                     </div>
                     <IconButton

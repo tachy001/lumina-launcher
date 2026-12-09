@@ -232,7 +232,7 @@ export const defaultConfig: LauncherConfig = {
       fontSize: 100,
     },
     background: {
-      choice: "%built-in:Meadow",
+      choice: "%built-in:Horizon",
       randomCustom: false,
       autoDarken: false,
     },

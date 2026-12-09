@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from "framer-motion";
 import React, {
   createContext,
   useCallback,
@@ -6,6 +7,7 @@ import React, {
 } from "react";
 import { LuCheck, LuInfo, LuTriangleAlert, LuX } from "react-icons/lu";
 import { IconButton } from "@/ui";
+import { M3_SPRING_SPATIAL } from "@/ui/motion";
 
 export interface ToastOptions {
   id?: string | number;
@@ -82,64 +84,71 @@ export const ToastContextProvider: React.FC<{ children: React.ReactNode }> = ({
   return (
     <ToastContext.Provider value={{ toast, closeAll }}>
       {children}
-      {items.length > 0 && (
-        <div
-          style={{
-            position: "fixed",
-            bottom: 20,
-            left: "50%",
-            transform: "translateX(-50%)",
-            zIndex: 1400,
-            display: "flex",
-            flexDirection: "column",
-            gap: 8,
-            maxWidth: 440,
-            width: "calc(100vw - 32px)",
-            pointerEvents: "none",
-          }}
-        >
-          {items.map((item) => {
-            const theme = STATUS_STYLE[item.status ?? "info"];
-            return (
-              <div
-                key={item.id}
-                style={{
-                  pointerEvents: "auto",
-                  display: "flex",
-                  alignItems: "flex-start",
-                  gap: 10,
-                  padding: "11px 14px",
-                  borderRadius: "var(--md-sys-shape-corner-medium)",
-                  backgroundColor: theme.bg,
-                  color: theme.fg,
-                  boxShadow: "var(--md-sys-elevation-level3)",
-                }}
-              >
-                <span style={{ marginTop: 2, flexShrink: 0 }}>{theme.icon}</span>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  {item.title && (
-                    <div style={{ fontSize: 13.5, fontWeight: 600 }}>
-                      {item.title}
-                    </div>
-                  )}
-                  {item.description && (
-                    <div style={{ fontSize: 12.5, opacity: 0.9, marginTop: 2 }}>
-                      {item.description}
-                    </div>
-                  )}
-                </div>
-                <IconButton
-                  size="sm"
-                  icon={<LuX />}
-                  label="Dismiss"
-                  onClick={() => dismiss(item.id)}
-                  style={{ color: theme.fg }}
-                />
-              </div>
-            );
-          })}
-        </div>
-      )}
+      <AnimatePresence mode="popLayout">
+        {items.length > 0 && (
+          <div
+            style={{
+              position: "fixed",
+              bottom: 20,
+              left: "50%",
+              transform: "translateX(-50%)",
+              zIndex: 1400,
+              display: "flex",
+              flexDirection: "column",
+              gap: 8,
+              maxWidth: 440,
+              width: "calc(100vw - 32px)",
+              pointerEvents: "none",
+            }}
+          >
+            {items.map((item) => {
+              const theme = STATUS_STYLE[item.status ?? "info"];
+              return (
+                <motion.div
+                  key={item.id}
+                  layout
+                  initial={{ opacity: 0, y: 18, scale: 0.94 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 12, scale: 0.94 }}
+                  transition={M3_SPRING_SPATIAL}
+                  style={{
+                    pointerEvents: "auto",
+                    display: "flex",
+                    alignItems: "flex-start",
+                    gap: 10,
+                    padding: "11px 14px",
+                    borderRadius: "var(--md-sys-shape-corner-medium)",
+                    backgroundColor: theme.bg,
+                    color: theme.fg,
+                    boxShadow: "var(--md-sys-elevation-level3)",
+                  }}
+                >
+                  <span style={{ marginTop: 2, flexShrink: 0 }}>{theme.icon}</span>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    {item.title && (
+                      <div style={{ fontSize: 13.5, fontWeight: 600 }}>
+                        {item.title}
+                      </div>
+                    )}
+                    {item.description && (
+                      <div style={{ fontSize: 12.5, opacity: 0.9, marginTop: 2 }}>
+                        {item.description}
+                      </div>
+                    )}
+                  </div>
+                  <IconButton
+                    size="sm"
+                    icon={<LuX />}
+                    label="Dismiss"
+                    onClick={() => dismiss(item.id)}
+                    style={{ color: theme.fg }}
+                  />
+                </motion.div>
+              );
+            })}
+          </div>
+        )}
+      </AnimatePresence>
     </ToastContext.Provider>
   );
 };

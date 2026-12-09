@@ -7,7 +7,7 @@ import { useGlobalData, useGlobalDataDispatch } from "@/contexts/global-data";
 import { useToast } from "@/contexts/toast";
 import { PlayerType } from "@/enums/account";
 import { AccountService } from "@/services/account";
-import { Button, Card, Dialog, EmptyState, IconButton, Tabs, Tag, TextField } from "@/ui";
+import { Button, Card, Dialog, EmptyState, IconButton, PlayerAvatar, Tabs, Tag, TextField } from "@/ui";
 
 export const AccountsPage: React.FC = () => {
   const { t } = useTranslation();
@@ -124,17 +124,20 @@ export const AccountsPage: React.FC = () => {
                     borderColor: isSelected ? "var(--md-sys-color-primary)" : undefined,
                   }}
                 >
-                  <div>
-                    <div style={{ fontWeight: 600, fontSize: 14 }}>{player.name}</div>
-                    <Tag tone={isSelected ? "primary" : "neutral"} style={{ marginTop: 4 }}>
-                      {t(
-                        `Enums.playerTypes.${
-                          player.playerType === PlayerType.ThirdParty
-                            ? "3rdpartyShort"
-                            : player.playerType
-                        }`
-                      )}
-                    </Tag>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+                    <PlayerAvatar player={player} size={38} />
+                    <div style={{ minWidth: 0 }}>
+                      <div className="ellipsis-text" style={{ fontWeight: 600, fontSize: 14 }}>{player.name}</div>
+                      <Tag tone={isSelected ? "primary" : "neutral"} style={{ marginTop: 4 }}>
+                        {t(
+                          `Enums.playerTypes.${
+                            player.playerType === PlayerType.ThirdParty
+                              ? "3rdpartyShort"
+                              : player.playerType
+                          }`
+                        )}
+                      </Tag>
+                    </div>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
                     {isSelected && <LuUserCheck size={16} color="var(--md-sys-color-primary)" />}

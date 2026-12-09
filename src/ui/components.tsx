@@ -1,6 +1,9 @@
-import React, { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import React, { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { LuX } from "react-icons/lu";
+import { M3_SPRING_FAST, M3_SPRING_SPATIAL } from "./motion";
+import { Ripple, useRipple } from "./Ripple";
 
 const cx = (...parts: Array<string | false | null | undefined>) =>
   parts.filter(Boolean).join(" ");
@@ -18,21 +21,40 @@ export const Card: React.FC<CardProps> = ({
   className,
   style,
   children,
+  onPointerDown,
   ...rest
-}) => (
-  <div
-    className={cx(
-      "m3-card",
-      `m3-card--${variant}`,
-      interactive && "m3-card--interactive",
-      className
-    )}
-    style={{ padding, ...style }}
-    {...rest}
-  >
-    {children}
-  </div>
-);
+}) => {
+  const { waves, onPointerDown: triggerRipple } = useRipple();
+  if (interactive) {
+    return (
+      <motion.div
+        whileHover={{ y: -2 }}
+        whileTap={{ scale: 0.99 }}
+        transition={M3_SPRING_FAST}
+        className={cx("m3-card", `m3-card--${variant}`, "m3-card--interactive", className)}
+        style={{ padding, overflow: "hidden", ...style }}
+        onPointerDown={(e) => {
+          triggerRipple(e);
+          onPointerDown?.(e);
+        }}
+        {...(rest as any)}
+      >
+        <Ripple waves={waves} />
+        {children}
+      </motion.div>
+    );
+  }
+  return (
+    <div
+      className={cx("m3-card", `m3-card--${variant}`, className)}
+      style={{ padding, ...style }}
+      onPointerDown={onPointerDown}
+      {...rest}
+    >
+      {children}
+    </div>
+  );
+};
 
 export const Surface = Card;
 
@@ -58,20 +80,36 @@ export const Button: React.FC<ButtonProps> = ({
   style,
   children,
   type = "button",
+  onPointerDown,
   ...rest
-}) => (
-  <button
-    type={type}
-    disabled={disabled || loading}
-    className={cx("m3-btn", `m3-btn--${variant}`, `m3-btn--${size}`, className)}
-    style={{ width: fullWidth ? "100%" : undefined, ...style }}
-    {...rest}
-  >
-    {loading ? <CircularProgress size={14} /> : leftIcon}
-    {children}
-    {rightIcon}
-  </button>
-);
+}) => {
+  const { waves, onPointerDown: triggerRipple } = useRipple();
+  return (
+    <motion.button
+      type={type}
+      disabled={disabled || loading}
+      whileTap={disabled || loading ? undefined : { scale: 0.97 }}
+      transition={M3_SPRING_FAST}
+      className={cx("m3-btn", `m3-btn--${variant}`, `m3-btn--${size}`, className)}
+      style={{
+        position: "relative",
+        overflow: "hidden",
+        width: fullWidth ? "100%" : undefined,
+        ...style,
+      }}
+      onPointerDown={(e) => {
+        if (!disabled && !loading) triggerRipple(e);
+        onPointerDown?.(e);
+      }}
+      {...(rest as any)}
+    >
+      <Ripple waves={waves} />
+      {loading ? <CircularProgress size={14} /> : leftIcon}
+      {children}
+      {rightIcon}
+    </motion.button>
+  );
+};
 
 export interface IconButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -87,24 +125,39 @@ export const IconButton: React.FC<IconButtonProps> = ({
   icon,
   label,
   className,
+  style,
   type = "button",
+  disabled,
+  onPointerDown,
   ...rest
-}) => (
-  <button
-    type={type}
-    aria-label={label}
-    title={label}
-    className={cx(
-      "m3-icon-btn",
-      `m3-icon-btn--${variant}`,
-      `m3-icon-btn--${size}`,
-      className
-    )}
-    {...rest}
-  >
-    {icon}
-  </button>
-);
+}) => {
+  const { waves, onPointerDown: triggerRipple } = useRipple();
+  return (
+    <motion.button
+      type={type}
+      aria-label={label}
+      title={label}
+      disabled={disabled}
+      whileTap={disabled ? undefined : { scale: 0.92 }}
+      transition={M3_SPRING_FAST}
+      className={cx(
+        "m3-icon-btn",
+        `m3-icon-btn--${variant}`,
+        `m3-icon-btn--${size}`,
+        className
+      )}
+      style={{ position: "relative", overflow: "hidden", ...style }}
+      onPointerDown={(e) => {
+        if (!disabled) triggerRipple(e);
+        onPointerDown?.(e);
+      }}
+      {...(rest as any)}
+    >
+      <Ripple waves={waves} />
+      {icon}
+    </motion.button>
+  );
+};
 
 export interface ExtendedFabProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -118,30 +171,52 @@ export const ExtendedFab: React.FC<ExtendedFabProps> = ({
   label,
   sublabel,
   className,
+  style,
   type = "button",
+  disabled,
+  onPointerDown,
   ...rest
-}) => (
-  <button
-    type={type}
-    className={cx("m3-fab-extended", className)}
-    {...rest}
-  >
-    {icon && (
-      <span style={{ display: "inline-flex", fontSize: 22 }}>{icon}</span>
-    )}
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", minWidth: 0 }}>
-      <span style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.2 }}>{label}</span>
-      {sublabel && (
-        <span
-          className="ellipsis-text"
-          style={{ fontSize: 12, opacity: 0.88, maxWidth: 160 }}
-        >
-          {sublabel}
-        </span>
+}) => {
+  const { waves, onPointerDown: triggerRipple } = useRipple();
+  return (
+    <motion.button
+      type={type}
+      disabled={disabled}
+      whileHover={disabled ? undefined : { y: -2, scale: 1.015 }}
+      whileTap={disabled ? undefined : { scale: 0.97 }}
+      transition={M3_SPRING_SPATIAL}
+      className={cx("m3-fab-extended", className)}
+      style={{
+        position: "relative",
+        overflow: "hidden",
+        boxShadow:
+          "0 10px 28px -6px color-mix(in srgb, var(--md-sys-color-primary) 55%, transparent), var(--md-sys-elevation-level3)",
+        ...style,
+      }}
+      onPointerDown={(e) => {
+        if (!disabled) triggerRipple(e);
+        onPointerDown?.(e);
+      }}
+      {...(rest as any)}
+    >
+      <Ripple waves={waves} />
+      {icon && (
+        <span style={{ display: "inline-flex", fontSize: 22 }}>{icon}</span>
       )}
-    </div>
-  </button>
-);
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", minWidth: 0 }}>
+        <span style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.2 }}>{label}</span>
+        {sublabel && (
+          <span
+            className="ellipsis-text"
+            style={{ fontSize: 12, opacity: 0.88, maxWidth: 160 }}
+          >
+            {sublabel}
+          </span>
+        )}
+      </div>
+    </motion.button>
+  );
+};
 
 export interface TextFieldProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size"> {
@@ -265,7 +340,15 @@ export const Switch: React.FC<SwitchProps> = ({
     className="m3-switch"
     onClick={() => !disabled && onChange(!checked)}
   >
-    <span className="m3-switch-thumb" />
+    <motion.span
+      layout
+      transition={M3_SPRING_FAST}
+      className="m3-switch-thumb"
+      style={{
+        transform: "none",
+        marginLeft: checked ? 22 : 4,
+      }}
+    />
   </button>
 );
 
@@ -350,19 +433,32 @@ export const Chip: React.FC<ChipProps> = ({
   selected = false,
   icon,
   className,
+  style,
   children,
   type = "button",
+  onPointerDown,
   ...rest
-}) => (
-  <button
-    type={type}
-    className={cx("m3-chip", selected && "m3-chip--selected", className)}
-    {...rest}
-  >
-    {icon}
-    {children}
-  </button>
-);
+}) => {
+  const { waves, onPointerDown: triggerRipple } = useRipple();
+  return (
+    <motion.button
+      type={type}
+      whileTap={{ scale: 0.96 }}
+      transition={M3_SPRING_FAST}
+      className={cx("m3-chip", selected && "m3-chip--selected", className)}
+      style={{ position: "relative", overflow: "hidden", ...style }}
+      onPointerDown={(e) => {
+        triggerRipple(e);
+        onPointerDown?.(e);
+      }}
+      {...(rest as any)}
+    >
+      <Ripple waves={waves} />
+      {icon}
+      {children}
+    </motion.button>
+  );
+};
 
 export interface TagProps extends React.HTMLAttributes<HTMLSpanElement> {
   tone?: "primary" | "secondary" | "success" | "warning" | "error" | "neutral";
@@ -423,55 +519,72 @@ export interface TabsProps {
   onChange: (key: string) => void;
 }
 
-export const Tabs: React.FC<TabsProps> = ({ tabs, activeKey, onChange }) => (
-  <div
-    role="tablist"
-    style={{
-      display: "inline-flex",
-      alignItems: "center",
-      gap: 4,
-      padding: 4,
-      borderRadius: "var(--md-sys-shape-corner-full)",
-      backgroundColor: "var(--md-sys-color-surface-container)",
-      border: "1px solid var(--md-sys-color-outline-variant)",
-    }}
-  >
-    {tabs.map((tab) => {
-      const active = tab.key === activeKey;
-      return (
-        <button
-          key={tab.key}
-          type="button"
-          role="tab"
-          aria-selected={active}
-          onClick={() => onChange(tab.key)}
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 6,
-            height: 32,
-            padding: "0 14px",
-            borderRadius: "var(--md-sys-shape-corner-full)",
-            border: "none",
-            cursor: "pointer",
-            fontSize: 13,
-            fontWeight: active ? 600 : 500,
-            backgroundColor: active
-              ? "var(--md-sys-color-secondary-container)"
-              : "transparent",
-            color: active
-              ? "var(--md-sys-color-on-secondary-container)"
-              : "var(--md-sys-color-on-surface-variant)",
-            transition: "background-color 160ms ease, color 160ms ease",
-          }}
-        >
-          {tab.icon}
-          <span>{tab.label}</span>
-        </button>
-      );
-    })}
-  </div>
-);
+export const Tabs: React.FC<TabsProps> = ({ tabs, activeKey, onChange }) => {
+  const tabsId = useId();
+  return (
+    <div
+      role="tablist"
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 4,
+        padding: 4,
+        borderRadius: "var(--md-sys-shape-corner-full)",
+        backgroundColor: "var(--md-sys-color-surface-container)",
+        border: "1px solid var(--md-sys-color-outline-variant)",
+      }}
+    >
+      {tabs.map((tab) => {
+        const active = tab.key === activeKey;
+        return (
+          <button
+            key={tab.key}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            onClick={() => onChange(tab.key)}
+            style={{
+              position: "relative",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 6,
+              height: 32,
+              padding: "0 14px",
+              borderRadius: "var(--md-sys-shape-corner-full)",
+              border: "none",
+              cursor: "pointer",
+              fontSize: 13,
+              fontWeight: active ? 600 : 500,
+              backgroundColor: "transparent",
+              color: active
+                ? "var(--md-sys-color-on-secondary-container)"
+                : "var(--md-sys-color-on-surface-variant)",
+              transition: "color 160ms ease",
+            }}
+          >
+            {active && (
+              <motion.span
+                layoutId={`${tabsId}-pill`}
+                transition={M3_SPRING_SPATIAL}
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  borderRadius: "var(--md-sys-shape-corner-full)",
+                  backgroundColor: "var(--md-sys-color-secondary-container)",
+                  zIndex: 0,
+                }}
+              />
+            )}
+            <span style={{ position: "relative", zIndex: 1, display: "inline-flex", alignItems: "center", gap: 6 }}>
+              {tab.icon}
+              <span>{tab.label}</span>
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+};
 
 export interface SegmentedButtonProps {
   options: SelectOption[];
@@ -483,45 +596,59 @@ export const SegmentedButton: React.FC<SegmentedButtonProps> = ({
   options,
   value,
   onChange,
-}) => (
-  <div
-    style={{
-      display: "inline-flex",
-      borderRadius: "var(--md-sys-shape-corner-full)",
-      border: "1px solid var(--md-sys-color-outline)",
-      overflow: "hidden",
-    }}
-  >
-    {options.map((opt, index) => {
-      const selected = opt.value === value;
-      return (
-        <button
-          key={opt.value}
-          type="button"
-          onClick={() => onChange(opt.value)}
-          style={{
-            height: 32,
-            padding: "0 14px",
-            border: "none",
-            borderLeft:
-              index > 0 ? "1px solid var(--md-sys-color-outline)" : "none",
-            cursor: "pointer",
-            fontSize: 12.5,
-            fontWeight: 500,
-            backgroundColor: selected
-              ? "var(--md-sys-color-secondary-container)"
-              : "transparent",
-            color: selected
-              ? "var(--md-sys-color-on-secondary-container)"
-              : "var(--md-sys-color-on-surface)",
-          }}
-        >
-          {opt.label}
-        </button>
-      );
-    })}
-  </div>
-);
+}) => {
+  const segId = useId();
+  return (
+    <div
+      style={{
+        display: "inline-flex",
+        borderRadius: "var(--md-sys-shape-corner-full)",
+        border: "1px solid var(--md-sys-color-outline)",
+        overflow: "hidden",
+      }}
+    >
+      {options.map((opt, index) => {
+        const selected = opt.value === value;
+        return (
+          <button
+            key={opt.value}
+            type="button"
+            onClick={() => onChange(opt.value)}
+            style={{
+              position: "relative",
+              height: 32,
+              padding: "0 14px",
+              border: "none",
+              borderLeft:
+                index > 0 ? "1px solid var(--md-sys-color-outline)" : "none",
+              cursor: "pointer",
+              fontSize: 12.5,
+              fontWeight: 500,
+              backgroundColor: "transparent",
+              color: selected
+                ? "var(--md-sys-color-on-secondary-container)"
+                : "var(--md-sys-color-on-surface)",
+            }}
+          >
+            {selected && (
+              <motion.span
+                layoutId={`${segId}-seg`}
+                transition={M3_SPRING_SPATIAL}
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  backgroundColor: "var(--md-sys-color-secondary-container)",
+                  zIndex: 0,
+                }}
+              />
+            )}
+            <span style={{ position: "relative", zIndex: 1 }}>{opt.label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+};
 
 export interface DialogProps {
   open: boolean;
@@ -553,63 +680,75 @@ export const Dialog: React.FC<DialogProps> = ({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, onClose]);
 
-  if (!open || typeof document === "undefined") return null;
+  if (typeof document === "undefined") return null;
 
   return createPortal(
-    <div
-      className="m3-dialog-scrim"
-      onClick={() => closeOnOverlayClick && onClose()}
-    >
-      <div
-        className="m3-dialog"
-        style={{ maxWidth }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {(title || showCloseButton) && (
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              padding: "18px 22px 10px",
-              gap: 12,
-            }}
-          >
-            <div style={{ fontSize: 17, fontWeight: 600 }}>{title}</div>
-            {showCloseButton && (
-              <IconButton
-                size="sm"
-                icon={<LuX />}
-                label="Close"
-                onClick={onClose}
-              />
-            )}
-          </div>
-        )}
-        <div
-          style={{
-            padding: "8px 22px 16px",
-            overflowY: "auto",
-            fontSize: 13.5,
-          }}
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+          className="m3-dialog-scrim"
+          onClick={() => closeOnOverlayClick && onClose()}
         >
-          {children}
-        </div>
-        {footer && (
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "flex-end",
-              gap: 10,
-              padding: "10px 22px 18px",
-            }}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.92, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 8 }}
+            transition={M3_SPRING_SPATIAL}
+            className="m3-dialog"
+            style={{ maxWidth }}
+            onClick={(e) => e.stopPropagation()}
           >
-            {footer}
-          </div>
-        )}
-      </div>
-    </div>,
+            {(title || showCloseButton) && (
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  padding: "18px 22px 10px",
+                  gap: 12,
+                }}
+              >
+                <div style={{ fontSize: 17, fontWeight: 600 }}>{title}</div>
+                {showCloseButton && (
+                  <IconButton
+                    size="sm"
+                    icon={<LuX />}
+                    label="Close"
+                    onClick={onClose}
+                  />
+                )}
+              </div>
+            )}
+            <div
+              style={{
+                padding: "8px 22px 16px",
+                overflowY: "auto",
+                fontSize: 13.5,
+              }}
+            >
+              {children}
+            </div>
+            {footer && (
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "flex-end",
+                  gap: 10,
+                  padding: "10px 22px 18px",
+                }}
+              >
+                {footer}
+              </div>
+            )}
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>,
     document.body
   );
 };
@@ -644,26 +783,32 @@ export const Popover: React.FC<PopoverProps> = ({
   return (
     <div ref={rootRef} style={{ position: "relative", display: "inline-flex" }}>
       {trigger({ onClick: () => setOpen((v) => !v), open })}
-      {open && (
-        <div
-          style={{
-            position: "absolute",
-            [direction === "top" ? "bottom" : "top"]: "calc(100% + 8px)",
-            [align]: 0,
-            zIndex: 900,
-            minWidth: 240,
-            maxHeight: 320,
-            overflowY: "auto",
-            borderRadius: "var(--md-sys-shape-corner-large)",
-            backgroundColor: "var(--md-sys-color-surface-container-high)",
-            border: "1px solid var(--md-sys-color-outline-variant)",
-            boxShadow: "var(--md-sys-elevation-level2)",
-            padding: 6,
-          }}
-        >
-          {children(() => setOpen(false))}
-        </div>
-      )}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.94, y: direction === "top" ? 8 : -8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.94, y: direction === "top" ? 8 : -8 }}
+            transition={M3_SPRING_FAST}
+            style={{
+              position: "absolute",
+              [direction === "top" ? "bottom" : "top"]: "calc(100% + 8px)",
+              [align]: 0,
+              zIndex: 900,
+              minWidth: 240,
+              maxHeight: 320,
+              overflowY: "auto",
+              borderRadius: "var(--md-sys-shape-corner-large)",
+              backgroundColor: "var(--md-sys-color-surface-container-high)",
+              border: "1px solid var(--md-sys-color-outline-variant)",
+              boxShadow: "var(--md-sys-elevation-level2)",
+              padding: 6,
+            }}
+          >
+            {children(() => setOpen(false))}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

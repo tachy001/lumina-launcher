@@ -16,6 +16,7 @@ import { Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { useLauncherConfig } from "@/contexts/config";
 import { useExtensionHost } from "@/contexts/extension/host";
 import { useToast } from "@/contexts/toast";
+import { getWallpaperPrefs, WALLPAPER_PREFS_EVENT } from "@/features/shell/AppShell";
 import { localeResources } from "@/locales";
 import { ConfigService } from "@/services/config";
 import { ExtensionService } from "@/services/extension";
@@ -108,86 +109,167 @@ const GeneralSettings: React.FC = () => {
   );
 };
 
+const BUILT_IN_WALLPAPERS = [
+  { id: "%built-in:Horizon", name: "Horizon 晴屿晨曦", thumb: "/images/backgrounds/Horizon-thumbnail.jpg" },
+  { id: "%built-in:Aurora", name: "Aurora 流光弥散", thumb: "/images/backgrounds/Aurora-thumbnail.jpg" },
+  { id: "%built-in:CloudIsles", name: "CloudIsles 浮空微风", thumb: "/images/backgrounds/CloudIsles-thumbnail.jpg" },
+];
+
 const AppearanceSettings: React.FC = () => {
   const { t } = useTranslation();
+  const toast = useToast();
   const { config, update } = useLauncherConfig();
   const theme = config.appearance.theme;
   const bg = config.appearance.background;
+  const [bgPrefs, setBgPrefs] = useState(getWallpaperPrefs);
+
+  const updateBgPrefs = (key: "blur" | "scrim", val: number) => {
+    localStorage.setItem(`lumina.bg.${key}`, String(val));
+    setBgPrefs((prev) => ({ ...prev, [key]: val }));
+    window.dispatchEvent(new Event(WALLPAPER_PREFS_EVENT));
+  };
 
   return (
-    <Card variant="elevated" padding={4}>
-      <OptionRow
-        title={t("AppearanceSettingsPage.theme.settings.colorMode.title", { defaultValue: "Color Mode" })}
-        action={
-          <SegmentedButton
-            value={theme.colorMode}
-            onChange={(v) => update("appearance.theme.colorMode", v)}
-            options={[
-              { value: "light", label: "Light" },
-              { value: "dark", label: "Dark" },
-              { value: "system", label: "System" },
-            ]}
-          />
-        }
-      />
-      <OptionRow
-        title={t("AppearanceSettingsPage.theme.settings.primaryColor.title", { defaultValue: "Material 3 Seed Color" })}
-        action={
-          <div style={{ display: "flex", gap: 8 }}>
-            {Object.values(M3_SEED_PALETTES).map((p) => {
-              const active = (theme.primaryColor || "blue") === p.id;
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  title={p.label}
-                  onClick={() => update("appearance.theme.primaryColor", p.id)}
-                  style={{
-                    width: 24,
-                    height: 24,
-                    borderRadius: 9999,
-                    backgroundColor: p.swatch,
-                    border: active ? "2.5px solid var(--md-sys-color-on-surface)" : "2px solid transparent",
-                    cursor: "pointer",
-                  }}
-                />
-              );
-            })}
+    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      <Card variant="elevated" padding={14}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+          <div style={{ fontWeight: 600, fontSize: 14 }}>
+            {t("AppearanceSettingsPage.background.settings.choice.title", { defaultValue: "Wallpaper Gallery" })}
           </div>
-        }
-      />
-      <OptionRow
-        title={t("AppearanceSettingsPage.background.settings.choice.title", { defaultValue: "Built-in Wallpaper" })}
-        action={
-          <SegmentedButton
-            value={bg.choice}
-            onChange={(v) => update("appearance.background.choice", v)}
-            options={[
-              { value: "%built-in:Meadow", label: "Meadow" },
-              { value: "%built-in:CloudIsles", label: "CloudIsles" },
-            ]}
-          />
-        }
-      />
-      <OptionRow
-        title="Auto-Darken Wallpaper in Dark Mode"
-        action={
-          <Switch
-            checked={bg.autoDarken}
-            onChange={(v) => update("appearance.background.autoDarken", v)}
-          />
-        }
-      />
-      <OptionRow
-        title={t("AppearanceSettingsPage.accessibility.settings.disableAnimations.title", { defaultValue: "Reduce Motion" })}
-        action={
-          <Switch
-            checked={config.appearance.accessibility.reduceMotion}
-            onChange={(v) => update("appearance.accessibility.reduceMotion", v)}
-          />
-        }
-      />
-    </Card>
+          <Button
+            size="sm"
+            variant="tonal"
+            onClick={async () => {
+              const selected = await open({
+                multiple: false,
+                filters: [{ name: "Image", extensions: ["png", "jpg", "jpeg", "webp"] }],
+              });
+              if (typeof selected === "string") {
+                const res = await ConfigService.addCustomBackground(selected);
+                if (res.status === "success") {
+                  update("appearance.background.choice", res.data);
+                  toast({ title: res.message, status: "success" });
+                } else {
+                  toast({ title: res.message, description: res.details, status: "error" });
+                }
+              }
+            }}
+          >
+            + Custom Wallpaper
+          </Button>
+        </div>
+
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}>
+          {BUILT_IN_WALLPAPERS.map((wp) => {
+            const active = bg.choice === wp.id || (wp.id === "%built-in:Horizon" && bg.choice === "%built-in:Meadow");
+            return (
+              <button
+                key={wp.id}
+                type="button"
+                onClick={() => update("appearance.background.choice", wp.id)}
+                style={{
+                  padding: 0,
+                  borderRadius: 14,
+                  overflow: "hidden",
+                  border: active
+                    ? "2.5px solid var(--md-sys-color-primary)"
+                    : "1px solid var(--md-sys-color-outline-variant)",
+                  backgroundColor: "var(--md-sys-color-surface-container-low)",
+                  cursor: "pointer",
+                  textAlign: "left",
+                }}
+              >
+                <img
+                  src={wp.thumb}
+                  alt={wp.name}
+                  style={{ width: "100%", height: 78, objectFit: "cover", display: "block" }}
+                />
+                <div style={{ padding: "6px 8px", fontSize: 12, fontWeight: active ? 600 : 500 }}>
+                  {wp.name}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </Card>
+
+      <Card variant="elevated" padding={4}>
+        <OptionRow
+          title={t("AppearanceSettingsPage.theme.settings.colorMode.title", { defaultValue: "Color Mode" })}
+          action={
+            <SegmentedButton
+              value={theme.colorMode}
+              onChange={(v) => update("appearance.theme.colorMode", v)}
+              options={[
+                { value: "light", label: "Light" },
+                { value: "dark", label: "Dark" },
+                { value: "system", label: "System" },
+              ]}
+            />
+          }
+        />
+        <OptionRow
+          title={t("AppearanceSettingsPage.theme.settings.primaryColor.title", { defaultValue: "Material 3 Seed Color" })}
+          action={
+            <div style={{ display: "flex", gap: 8 }}>
+              {Object.values(M3_SEED_PALETTES).map((p) => {
+                const active = (theme.primaryColor || "blue") === p.id;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    title={p.label}
+                    onClick={() => update("appearance.theme.primaryColor", p.id)}
+                    style={{
+                      width: 24,
+                      height: 24,
+                      borderRadius: 9999,
+                      backgroundColor: p.swatch,
+                      border: active ? "2.5px solid var(--md-sys-color-on-surface)" : "2px solid transparent",
+                      cursor: "pointer",
+                    }}
+                  />
+                );
+              })}
+            </div>
+          }
+        />
+        <OptionRow
+          title={`Wallpaper Blur (${bgPrefs.blur}px)`}
+          action={
+            <div style={{ width: 160 }}>
+              <Slider min={0} max={24} value={bgPrefs.blur} onChange={(v) => updateBgPrefs("blur", v)} />
+            </div>
+          }
+        />
+        <OptionRow
+          title={`Tonal Scrim Opacity (${bgPrefs.scrim}%)`}
+          action={
+            <div style={{ width: 160 }}>
+              <Slider min={0} max={80} value={bgPrefs.scrim} onChange={(v) => updateBgPrefs("scrim", v)} />
+            </div>
+          }
+        />
+        <OptionRow
+          title="Auto-Darken Wallpaper in Dark Mode"
+          action={
+            <Switch
+              checked={bg.autoDarken}
+              onChange={(v) => update("appearance.background.autoDarken", v)}
+            />
+          }
+        />
+        <OptionRow
+          title={t("AppearanceSettingsPage.accessibility.settings.disableAnimations.title", { defaultValue: "Reduce Motion" })}
+          action={
+            <Switch
+              checked={config.appearance.accessibility.reduceMotion}
+              onChange={(v) => update("appearance.accessibility.reduceMotion", v)}
+            />
+          }
+        />
+      </Card>
+    </div>
   );
 };
 

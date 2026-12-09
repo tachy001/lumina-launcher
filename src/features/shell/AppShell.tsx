@@ -1,17 +1,24 @@
 import { exit } from "@tauri-apps/api/app";
 import { appLogDir, join } from "@tauri-apps/api/path";
 import { openPath } from "@tauri-apps/plugin-opener";
-import { MotionGlobalConfig } from "framer-motion";
-import React, { useCallback, useEffect, useRef } from "react";
+import { AnimatePresence, motion, MotionGlobalConfig } from "framer-motion";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
 import { useLauncherConfig } from "@/contexts/config";
 import { useSharedModals } from "@/contexts/shared-modal";
 import { useDeepLink } from "@/hooks/deep-link";
 import useKeyboardShortcut from "@/hooks/keyboard-shortcut";
-import { useM3Theme } from "@/ui";
-import { TopAppBar } from "./TopAppBar";
+import { M3_TRANSITION_PAGE, useM3Theme } from "@/ui";
+import { NavigationRail } from "./NavigationRail";
 import { WindowTitlebar } from "./WindowTitlebar";
+
+export const WALLPAPER_PREFS_EVENT = "lumina:wallpaper-prefs-change";
+
+export const getWallpaperPrefs = () => ({
+  blur: Number(localStorage.getItem("lumina.bg.blur") ?? 4),
+  scrim: Number(localStorage.getItem("lumina.bg.scrim") ?? 22),
+});
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({
   children,
@@ -23,6 +30,13 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({
   const { config, update, bgImageSrc, isBgDarken } = useLauncherConfig();
   const { openGenericConfirmDialog, openSharedModal } = useSharedModals();
   const isStartupFlowStarted = useRef(false);
+  const [bgPrefs, setBgPrefs] = useState(getWallpaperPrefs);
+
+  useEffect(() => {
+    const onPrefs = () => setBgPrefs(getWallpaperPrefs());
+    window.addEventListener(WALLPAPER_PREFS_EVENT, onPrefs);
+    return () => window.removeEventListener(WALLPAPER_PREFS_EVENT, onPrefs);
+  }, []);
 
   useDeepLink({ trigger: () => false, onCall: () => {} });
   useKeyboardShortcut(
@@ -122,6 +136,8 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({
     update,
   ]);
 
+  const routeKey = location.pathname.split("/")[1] || "launch";
+
   return (
     <div
       style={{
@@ -138,15 +154,37 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({
             : "#eef4ff",
       }}
     >
+      {/* Cross-fading Wallpaper Layer */}
       {!isStandAlone && bgImageSrc && (
+        <AnimatePresence>
+          <motion.div
+            key={bgImageSrc}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.45 }}
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              inset: 0,
+              backgroundImage: `url("${bgImageSrc}")`,
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+              filter: bgPrefs.blur > 0 ? `blur(${bgPrefs.blur}px) scale(1.03)` : undefined,
+              zIndex: 0,
+            }}
+          />
+        </AnimatePresence>
+      )}
+
+      {/* M3 Tonal Fusion Scrim */}
+      {!isStandAlone && (
         <div
           aria-hidden="true"
           style={{
             position: "absolute",
             inset: 0,
-            backgroundImage: `url("${bgImageSrc}")`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
+            backgroundColor: `color-mix(in srgb, var(--md-sys-color-surface) ${bgPrefs.scrim}%, transparent)`,
             zIndex: 0,
           }}
         />
@@ -158,7 +196,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({
           style={{
             position: "absolute",
             inset: 0,
-            backgroundColor: "rgba(9, 13, 22, 0.42)",
+            backgroundColor: "rgba(9, 13, 22, 0.36)",
             zIndex: 0,
           }}
         />
@@ -175,10 +213,33 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({
         }}
       >
         <WindowTitlebar />
-        {!isStandAlone && <TopAppBar />}
-        <main style={{ flex: 1, minHeight: 0, overflow: "hidden" }}>
-          {children}
-        </main>
+        <div style={{ display: "flex", flex: 1, minHeight: 0 }}>
+          {!isStandAlone && <NavigationRail />}
+          <main
+            style={{
+              flex: 1,
+              minWidth: 0,
+              minHeight: 0,
+              margin: isStandAlone ? 0 : "4px 12px 12px 0",
+              borderRadius: isStandAlone ? 0 : 28,
+              overflow: "hidden",
+              position: "relative",
+            }}
+          >
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={routeKey}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={M3_TRANSITION_PAGE}
+                style={{ height: "100%", width: "100%" }}
+              >
+                {children}
+              </motion.div>
+            </AnimatePresence>
+          </main>
+        </div>
       </div>
     </div>
   );

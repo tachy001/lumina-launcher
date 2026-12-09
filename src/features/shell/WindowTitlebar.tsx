@@ -5,31 +5,7 @@ import { LuMaximize2, LuMinimize2, LuMinus, LuX } from "react-icons/lu";
 import { useLocation } from "react-router-dom";
 import { useLauncherConfig } from "@/contexts/config";
 import { useExtensionHost } from "@/contexts/extension/host";
-import { IconButton } from "@/ui";
-
-export const LuminaMark: React.FC<{ size?: number }> = ({ size = 18 }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 32 32"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-    style={{ flexShrink: 0 }}
-  >
-    <defs>
-      <linearGradient id="lumina-mark-grad" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stopColor="#38bdf8" />
-        <stop offset="55%" stopColor="#1a68d1" />
-        <stop offset="100%" stopColor="#2563eb" />
-      </linearGradient>
-    </defs>
-    <rect x="2" y="2" width="28" height="28" rx="9" fill="url(#lumina-mark-grad)" />
-    <path
-      d="M16 7.5L18.4 13.6L24.5 16L18.4 18.4L16 24.5L13.6 18.4L7.5 16L13.6 13.6L16 7.5Z"
-      fill="#ffffff"
-    />
-  </svg>
-);
+import { IconButton, LuminaBrandIcon } from "@/ui";
 
 export const WindowTitlebar: React.FC = () => {
   const { t } = useTranslation();
@@ -169,7 +145,7 @@ export const WindowTitlebar: React.FC = () => {
           gap: 8,
         }}
       >
-        {(isWindows || isLinux) && <LuminaMark size={16} />}
+        {(isWindows || isLinux) && <LuminaBrandIcon size={16} />}
         {!isMainWindow && windowTitle && (
           <span
             className="ellipsis-text"

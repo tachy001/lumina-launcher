@@ -19,6 +19,9 @@ import {
   Card,
   ExtendedFab,
   IconButton,
+  LoaderIcon,
+  LuminaBrandIcon,
+  PlayerAvatar,
   Popover,
   Tag,
 } from "@/ui";
@@ -38,14 +41,51 @@ export const LaunchPage: React.FC = () => {
     <div
       style={{
         height: "100%",
-        padding: "8px 28px 28px",
+        padding: "16px 24px 24px",
         display: "flex",
-        alignItems: "flex-end",
+        flexDirection: "column",
         justifyContent: "space-between",
-        gap: 24,
+        gap: 20,
       }}
     >
-      {/* Bottom-left M3 Assist Chips */}
+      {/* Top-left Brand & Active Instance Status Pill */}
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <Card
+          variant="glass"
+          style={{
+            padding: "8px 14px",
+            borderRadius: "var(--md-sys-shape-corner-full)",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 10,
+          }}
+        >
+          <LuminaBrandIcon size={22} />
+          <span style={{ fontWeight: 600, fontSize: 13.5 }}>晴屿启动器 · Lumina</span>
+          {selectedInstance && (
+            <>
+              <span style={{ opacity: 0.35 }}>|</span>
+              <LoaderIcon
+                loaderType={selectedInstance.modLoader.loaderType}
+                optifine={Boolean(selectedInstance.optifine)}
+                size={20}
+              />
+              <span style={{ fontSize: 12.5, fontWeight: 500 }}>{selectedInstance.name}</span>
+              <Tag tone="primary">{selectedInstance.version}</Tag>
+            </>
+          )}
+        </Card>
+      </div>
+
+      <div
+        style={{
+          display: "flex",
+          alignItems: "flex-end",
+          justifyContent: "space-between",
+          gap: 24,
+        }}
+      >
+        {/* Bottom-left M3 Assist Chips */}
       <Card
         variant="glass"
         style={{
@@ -95,7 +135,7 @@ export const LaunchPage: React.FC = () => {
         <Card
           variant="glass"
           style={{
-            width: 200,
+            width: 224,
             height: 68,
             padding: "10px 14px",
             display: "flex",
@@ -105,19 +145,22 @@ export const LaunchPage: React.FC = () => {
           }}
         >
           {selectedPlayer ? (
-            <div style={{ minWidth: 0, flex: 1 }}>
-              <div className="ellipsis-text" style={{ fontWeight: 600, fontSize: 13.5 }}>
-                {selectedPlayer.name}
+            <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0, flex: 1 }}>
+              <PlayerAvatar player={selectedPlayer} size={38} />
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div className="ellipsis-text" style={{ fontWeight: 600, fontSize: 13.5 }}>
+                  {selectedPlayer.name}
+                </div>
+                <Tag tone="secondary" style={{ marginTop: 4 }}>
+                  {t(
+                    `Enums.playerTypes.${
+                      selectedPlayer.playerType === PlayerType.ThirdParty
+                        ? "3rdpartyShort"
+                        : selectedPlayer.playerType
+                    }`
+                  )}
+                </Tag>
               </div>
-              <Tag tone="secondary" style={{ marginTop: 4 }}>
-                {t(
-                  `Enums.playerTypes.${
-                    selectedPlayer.playerType === PlayerType.ThirdParty
-                      ? "3rdpartyShort"
-                      : selectedPlayer.playerType
-                  }`
-                )}
-              </Tag>
             </div>
           ) : (
             <span className="secondary-text" style={{ fontSize: 13 }}>
@@ -306,6 +349,7 @@ export const LaunchPage: React.FC = () => {
               </Popover>
             )}
           </div>
+        </div>
         </div>
       </div>
     </div>
