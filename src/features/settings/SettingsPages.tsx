@@ -20,7 +20,6 @@ import { getWallpaperPrefs, WALLPAPER_PREFS_EVENT } from "@/features/shell/AppSh
 import { localeResources } from "@/locales";
 import { ConfigService } from "@/services/config";
 import { ExtensionService } from "@/services/extension";
-import { UtilsService } from "@/services/utils";
 import {
   Button,
   Card,
@@ -42,7 +41,7 @@ const GeneralSettings: React.FC = () => {
   return (
     <Card variant="elevated" padding={4}>
       <OptionRow
-        title={t("GeneralSettingsPage.general.settings.language.title", { defaultValue: "Language" })}
+        title={t("LuminaUI.settings.general.language")}
         action={
           <Select
             value={config.general.general.language}
@@ -55,21 +54,21 @@ const GeneralSettings: React.FC = () => {
         }
       />
       <OptionRow
-        title={t("GeneralSettingsPage.functionality.settings.discoverPage.title", { defaultValue: "Discover Page" })}
+        title={t("LuminaUI.settings.general.discoverMode")}
         action={
           <SegmentedButton
             value={config.general.functionality.discoverPage}
             onChange={(v) => update("general.functionality.discoverPage", v)}
             options={[
-              { value: "on", label: "On" },
-              { value: "search-only", label: "Search" },
-              { value: "off", label: "Off" },
+              { value: "on", label: t("LuminaUI.settings.general.discoverOn") },
+              { value: "search-only", label: t("LuminaUI.settings.general.discoverSearch") },
+              { value: "off", label: t("LuminaUI.settings.general.discoverOff") },
             ]}
           />
         }
       />
       <OptionRow
-        title="Auto-Download Mojang Java"
+        title={t("LuminaUI.settings.general.autoDownloadJava")}
         action={
           <Switch
             checked={config.general.functionality.autoDownloadJava}
@@ -78,29 +77,34 @@ const GeneralSettings: React.FC = () => {
         }
       />
       <OptionRow
-        title="Check for Launcher Updates"
+        title={t("LuminaUI.settings.general.checkUpdate")}
         action={
           <Button
             size="sm"
             variant="tonal"
             onClick={async () => {
               const info = await handleCheckLauncherUpdate();
-              toast({ title: `Latest: ${info.version || "Up to date"}`, status: "info" });
+              toast({
+                title: info.version
+                  ? t("LuminaUI.settings.general.latestVersion", { version: info.version })
+                  : t("LuminaUI.settings.general.upToDate"),
+                status: "info",
+              });
             }}
           >
-            Check Now
+            {t("LuminaUI.settings.general.checkNow")}
           </Button>
         }
       />
       <OptionRow
-        title="Launcher Configuration"
+        title={t("LuminaUI.settings.general.configFile")}
         action={
           <div style={{ display: "flex", gap: 8 }}>
             <Button size="sm" variant="outlined" onClick={() => ConfigService.revealLauncherConfig()}>
-              Reveal File
+              {t("LuminaUI.settings.general.revealFile")}
             </Button>
             <Button size="sm" variant="danger" onClick={() => ConfigService.resetLauncherConfig()}>
-              Reset
+              {t("LuminaUI.settings.general.resetConfig")}
             </Button>
           </div>
         }
@@ -110,9 +114,9 @@ const GeneralSettings: React.FC = () => {
 };
 
 const BUILT_IN_WALLPAPERS = [
-  { id: "%built-in:Horizon", name: "Horizon 晴屿晨曦", thumb: "/images/backgrounds/Horizon-thumbnail.jpg" },
-  { id: "%built-in:Aurora", name: "Aurora 流光弥散", thumb: "/images/backgrounds/Aurora-thumbnail.jpg" },
-  { id: "%built-in:CloudIsles", name: "CloudIsles 浮空微风", thumb: "/images/backgrounds/CloudIsles-thumbnail.jpg" },
+  { id: "%built-in:Horizon", nameKey: "LuminaUI.settings.appearance.wpHorizon", thumb: "/images/backgrounds/Horizon-thumbnail.jpg" },
+  { id: "%built-in:Aurora", nameKey: "LuminaUI.settings.appearance.wpAurora", thumb: "/images/backgrounds/Aurora-thumbnail.jpg" },
+  { id: "%built-in:CloudIsles", nameKey: "LuminaUI.settings.appearance.wpCloudIsles", thumb: "/images/backgrounds/CloudIsles-thumbnail.jpg" },
 ];
 
 const AppearanceSettings: React.FC = () => {
@@ -134,7 +138,7 @@ const AppearanceSettings: React.FC = () => {
       <Card variant="elevated" padding={14}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
           <div style={{ fontWeight: 600, fontSize: 14 }}>
-            {t("AppearanceSettingsPage.background.settings.choice.title", { defaultValue: "Wallpaper Gallery" })}
+            {t("LuminaUI.settings.appearance.wallpaperGallery")}
           </div>
           <Button
             size="sm"
@@ -142,7 +146,7 @@ const AppearanceSettings: React.FC = () => {
             onClick={async () => {
               const selected = await open({
                 multiple: false,
-                filters: [{ name: "Image", extensions: ["png", "jpg", "jpeg", "webp"] }],
+                filters: [{ name: t("LuminaUI.settings.appearance.imageFilter"), extensions: ["png", "jpg", "jpeg", "webp"] }],
               });
               if (typeof selected === "string") {
                 const res = await ConfigService.addCustomBackground(selected);
@@ -155,13 +159,14 @@ const AppearanceSettings: React.FC = () => {
               }
             }}
           >
-            + Custom Wallpaper
+            {t("LuminaUI.settings.appearance.addCustomWallpaper")}
           </Button>
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}>
           {BUILT_IN_WALLPAPERS.map((wp) => {
             const active = bg.choice === wp.id || (wp.id === "%built-in:Horizon" && bg.choice === "%built-in:Meadow");
+            const label = t(wp.nameKey);
             return (
               <button
                 key={wp.id}
@@ -181,11 +186,11 @@ const AppearanceSettings: React.FC = () => {
               >
                 <img
                   src={wp.thumb}
-                  alt={wp.name}
+                  alt={label}
                   style={{ width: "100%", height: 78, objectFit: "cover", display: "block" }}
                 />
                 <div style={{ padding: "6px 8px", fontSize: 12, fontWeight: active ? 600 : 500 }}>
-                  {wp.name}
+                  {label}
                 </div>
               </button>
             );
@@ -195,21 +200,21 @@ const AppearanceSettings: React.FC = () => {
 
       <Card variant="elevated" padding={4}>
         <OptionRow
-          title={t("AppearanceSettingsPage.theme.settings.colorMode.title", { defaultValue: "Color Mode" })}
+          title={t("LuminaUI.settings.appearance.colorMode")}
           action={
             <SegmentedButton
               value={theme.colorMode}
               onChange={(v) => update("appearance.theme.colorMode", v)}
               options={[
-                { value: "light", label: "Light" },
-                { value: "dark", label: "Dark" },
-                { value: "system", label: "System" },
+                { value: "light", label: t("LuminaUI.settings.appearance.modeLight") },
+                { value: "dark", label: t("LuminaUI.settings.appearance.modeDark") },
+                { value: "system", label: t("LuminaUI.settings.appearance.modeSystem") },
               ]}
             />
           }
         />
         <OptionRow
-          title={t("AppearanceSettingsPage.theme.settings.primaryColor.title", { defaultValue: "Material 3 Seed Color" })}
+          title={t("LuminaUI.settings.appearance.seedColor")}
           action={
             <div style={{ display: "flex", gap: 8 }}>
               {Object.values(M3_SEED_PALETTES).map((p) => {
@@ -218,7 +223,7 @@ const AppearanceSettings: React.FC = () => {
                   <button
                     key={p.id}
                     type="button"
-                    title={p.label}
+                    title={t(`LuminaUI.settings.appearance.seeds.${p.id}`, { defaultValue: p.label })}
                     onClick={() => update("appearance.theme.primaryColor", p.id)}
                     style={{
                       width: 24,
@@ -235,7 +240,7 @@ const AppearanceSettings: React.FC = () => {
           }
         />
         <OptionRow
-          title={`Wallpaper Blur (${bgPrefs.blur}px)`}
+          title={t("LuminaUI.settings.appearance.wallpaperBlur", { px: bgPrefs.blur })}
           action={
             <div style={{ width: 160 }}>
               <Slider min={0} max={24} value={bgPrefs.blur} onChange={(v) => updateBgPrefs("blur", v)} />
@@ -243,7 +248,7 @@ const AppearanceSettings: React.FC = () => {
           }
         />
         <OptionRow
-          title={`Tonal Scrim Opacity (${bgPrefs.scrim}%)`}
+          title={t("LuminaUI.settings.appearance.tonalScrim", { pct: bgPrefs.scrim })}
           action={
             <div style={{ width: 160 }}>
               <Slider min={0} max={80} value={bgPrefs.scrim} onChange={(v) => updateBgPrefs("scrim", v)} />
@@ -251,7 +256,7 @@ const AppearanceSettings: React.FC = () => {
           }
         />
         <OptionRow
-          title="Auto-Darken Wallpaper in Dark Mode"
+          title={t("LuminaUI.settings.appearance.autoDarken")}
           action={
             <Switch
               checked={bg.autoDarken}
@@ -260,7 +265,7 @@ const AppearanceSettings: React.FC = () => {
           }
         />
         <OptionRow
-          title={t("AppearanceSettingsPage.accessibility.settings.disableAnimations.title", { defaultValue: "Reduce Motion" })}
+          title={t("LuminaUI.settings.appearance.reduceMotion")}
           action={
             <Switch
               checked={config.appearance.accessibility.reduceMotion}
@@ -274,6 +279,7 @@ const AppearanceSettings: React.FC = () => {
 };
 
 const DownloadSettings: React.FC = () => {
+  const { t } = useTranslation();
   const toast = useToast();
   const { config, update } = useLauncherConfig();
   const [pingResult, setPingResult] = useState<string>("");
@@ -281,21 +287,21 @@ const DownloadSettings: React.FC = () => {
   return (
     <Card variant="elevated" padding={4}>
       <OptionRow
-        title="Download Source Strategy"
+        title={t("LuminaUI.settings.download.sourceStrategy")}
         action={
           <SegmentedButton
             value={config.download.source.strategy}
             onChange={(v) => update("download.source.strategy", v)}
             options={[
-              { value: "auto", label: "Auto" },
-              { value: "official", label: "Official" },
-              { value: "bmclapi", label: "BMCLAPI" },
+              { value: "auto", label: t("LuminaUI.settings.download.sourceAuto") },
+              { value: "official", label: t("LuminaUI.settings.download.sourceOfficial") },
+              { value: "bmclapi", label: t("LuminaUI.settings.download.sourceBmclapi") },
             ]}
           />
         }
       />
       <OptionRow
-        title={`Concurrent Downloads (${config.download.transmission.concurrentCount})`}
+        title={t("LuminaUI.settings.download.concurrent", { count: config.download.transmission.concurrentCount })}
         action={
           <div style={{ width: 160 }}>
             <Slider
@@ -308,8 +314,8 @@ const DownloadSettings: React.FC = () => {
         }
       />
       <OptionRow
-        title="Mirror Latency Test"
-        description={pingResult || "Test connectivity to Mojang & BMCLAPI"}
+        title={t("LuminaUI.settings.download.pingTitle")}
+        description={pingResult || t("LuminaUI.settings.download.pingDesc")}
         action={
           <Button
             size="sm"
@@ -321,22 +327,24 @@ const DownloadSettings: React.FC = () => {
                   await fetch(url, { method: "HEAD", mode: "no-cors" });
                   return `${Math.round(performance.now() - start)}ms`;
                 } catch {
-                  return "err";
+                  return t("LuminaUI.settings.download.pingErr");
                 }
               };
               const [mojang, bmcl] = await Promise.all([
                 measure("https://launchermeta.mojang.com/mc/game/version_manifest_v2.json"),
                 measure("https://bmclapi2.bangbang93.com/mc/game/version_manifest_v2.json"),
               ]);
-              setPingResult(`Mojang: ${mojang} · BMCLAPI: ${bmcl}`);
+              setPingResult(
+                `${t("LuminaUI.settings.download.pingOfficial")}: ${mojang} · ${t("LuminaUI.settings.download.pingMirror")}: ${bmcl}`
+              );
             }}
           >
-            Ping
+            {t("LuminaUI.settings.download.pingBtn")}
           </Button>
         }
       />
       <OptionRow
-        title="Download Cache"
+        title={t("LuminaUI.settings.download.cacheTitle")}
         action={
           <Button
             size="sm"
@@ -346,7 +354,7 @@ const DownloadSettings: React.FC = () => {
               toast({ title: res.message, status: res.status === "success" ? "success" : "error" });
             }}
           >
-            Clear Cache
+            {t("LuminaUI.settings.download.clearCache")}
           </Button>
         }
       />
@@ -355,13 +363,14 @@ const DownloadSettings: React.FC = () => {
 };
 
 const GlobalGameSettings: React.FC = () => {
+  const { t } = useTranslation();
   const { config, update } = useLauncherConfig();
   const g = config.globalGameConfig;
 
   return (
     <Card variant="elevated" padding={4}>
       <OptionRow
-        title="Auto Memory Allocation"
+        title={t("LuminaUI.settings.game.autoMemory")}
         action={
           <Switch
             checked={g.performance.autoMemAllocation}
@@ -370,7 +379,7 @@ const GlobalGameSettings: React.FC = () => {
         }
       />
       <OptionRow
-        title={`Max Memory (${g.performance.maxMemAllocation} MB)`}
+        title={t("LuminaUI.settings.game.maxMemory", { mb: g.performance.maxMemAllocation })}
         action={
           <div style={{ width: 180 }}>
             <Slider
@@ -384,7 +393,7 @@ const GlobalGameSettings: React.FC = () => {
         }
       />
       <OptionRow
-        title="Version Isolation"
+        title={t("LuminaUI.settings.game.versionIsolation")}
         action={
           <Switch
             checked={g.versionIsolation}
@@ -393,7 +402,7 @@ const GlobalGameSettings: React.FC = () => {
         }
       />
       <OptionRow
-        title="Show Game Log Window"
+        title={t("LuminaUI.settings.game.showGameLog")}
         action={
           <Switch
             checked={g.displayGameLog}
@@ -402,7 +411,7 @@ const GlobalGameSettings: React.FC = () => {
         }
       />
       <OptionRow
-        title="JVM Arguments"
+        title={t("LuminaUI.settings.game.jvmArgs")}
         action={
           <div style={{ width: 260 }}>
             <TextField
@@ -417,6 +426,7 @@ const GlobalGameSettings: React.FC = () => {
 };
 
 const JavaSettings: React.FC = () => {
+  const { t } = useTranslation();
   const toast = useToast();
   const { config, update, getJavaInfos } = useLauncherConfig();
   const javaInfos = getJavaInfos() || [];
@@ -424,10 +434,12 @@ const JavaSettings: React.FC = () => {
   return (
     <Card variant="elevated" padding={12}>
       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 10 }}>
-        <div style={{ fontWeight: 600 }}>Detected Java Runtimes ({javaInfos.length})</div>
+        <div style={{ fontWeight: 600 }}>
+          {t("LuminaUI.settings.java.detectedTitle", { count: javaInfos.length })}
+        </div>
         <div style={{ display: "flex", gap: 8 }}>
           <Button size="sm" variant="outlined" onClick={() => getJavaInfos(true)}>
-            Refresh
+            {t("LuminaUI.common.refresh")}
           </Button>
           <Button
             size="sm"
@@ -445,7 +457,7 @@ const JavaSettings: React.FC = () => {
               }
             }}
           >
-            Add Java
+            {t("LuminaUI.settings.java.addJava")}
           </Button>
         </div>
       </div>
@@ -462,6 +474,7 @@ const JavaSettings: React.FC = () => {
 };
 
 const ExtensionSettings: React.FC = () => {
+  const { t } = useTranslation();
   const toast = useToast();
   const { config, update } = useLauncherConfig();
   const { extensionList } = useExtensionHost();
@@ -469,19 +482,24 @@ const ExtensionSettings: React.FC = () => {
   return (
     <Card variant="elevated" padding={12}>
       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 10 }}>
-        <div style={{ fontWeight: 600 }}>Extensions ({extensionList?.length || 0})</div>
+        <div style={{ fontWeight: 600 }}>
+          {t("LuminaUI.settings.extension.title", { count: extensionList?.length || 0 })}
+        </div>
         <Button
           size="sm"
           variant="tonal"
           onClick={async () => {
-            const selected = await open({ multiple: false, filters: [{ name: "Lumina Extension", extensions: ["luminax"] }] });
+            const selected = await open({
+              multiple: false,
+              filters: [{ name: t("LuminaUI.settings.extension.filterName"), extensions: ["luminax"] }],
+            });
             if (typeof selected === "string") {
               const res = await ExtensionService.addExtension(selected);
               toast({ title: res.message, status: res.status === "success" ? "success" : "error" });
             }
           }}
         >
-          Import .luminax
+          {t("LuminaUI.settings.extension.importBtn")}
         </Button>
       </div>
       {(extensionList || []).map((ext) => {
@@ -510,15 +528,19 @@ const ExtensionSettings: React.FC = () => {
 };
 
 const AboutSettings: React.FC = () => {
+  const { t } = useTranslation();
   const { config } = useLauncherConfig();
   return (
     <Card variant="elevated" padding={16}>
       <div style={{ fontSize: 16, fontWeight: 700 }}>晴屿启动器 · Lumina Launcher v2.0.0</div>
       <p className="secondary-text" style={{ margin: "8px 0", fontSize: 13 }}>
-        {config.basicInfo.osType} ({config.basicInfo.arch}) · Built with Tauri 2 (Rust), Vite 6, React 19, and Material Design 3.
+        {t("LuminaUI.settings.about.subtitle", {
+          os: config.basicInfo.osType,
+          arch: config.basicInfo.arch,
+        })}
       </p>
       <p className="secondary-text" style={{ margin: "0 0 12px", fontSize: 12.5 }}>
-        Licensed under GNU General Public License v3.0 (GPL-3.0). Inspired by SJMCL (GPL-3.0), HMCL (GPL-3.0), and PCL2.
+        {t("LuminaUI.settings.about.license")}
       </p>
       <Button
         size="sm"
@@ -528,7 +550,7 @@ const AboutSettings: React.FC = () => {
           await openPath(dir);
         }}
       >
-        Open Log Directory
+        {t("LuminaUI.settings.about.openLogDir")}
       </Button>
     </Card>
   );
@@ -540,13 +562,13 @@ export const SettingsRoutes: React.FC = () => {
   const navigate = useNavigate();
 
   const nav = [
-    { path: "/settings/general", label: t("SettingsLayout.general", { defaultValue: "General" }), icon: <LuSettings size={15} /> },
-    { path: "/settings/appearance", label: t("SettingsLayout.appearance", { defaultValue: "Appearance" }), icon: <LuPalette size={15} /> },
-    { path: "/settings/download", label: t("SettingsLayout.download", { defaultValue: "Download" }), icon: <LuDownload size={15} /> },
-    { path: "/settings/global-game", label: t("SettingsLayout.globalGame", { defaultValue: "Game" }), icon: <LuGamepad2 size={15} /> },
-    { path: "/settings/java", label: "Java", icon: <LuCpu size={15} /> },
-    { path: "/settings/extension", label: t("SettingsLayout.extension", { defaultValue: "Extensions" }), icon: <LuPuzzle size={15} /> },
-    { path: "/settings/about", label: t("SettingsLayout.about", { defaultValue: "About" }), icon: <LuInfo size={15} /> },
+    { path: "/settings/general", label: t("LuminaUI.settings.nav.general"), icon: <LuSettings size={15} /> },
+    { path: "/settings/appearance", label: t("LuminaUI.settings.nav.appearance"), icon: <LuPalette size={15} /> },
+    { path: "/settings/download", label: t("LuminaUI.settings.nav.download"), icon: <LuDownload size={15} /> },
+    { path: "/settings/global-game", label: t("LuminaUI.settings.nav.game"), icon: <LuGamepad2 size={15} /> },
+    { path: "/settings/java", label: t("LuminaUI.settings.nav.java"), icon: <LuCpu size={15} /> },
+    { path: "/settings/extension", label: t("LuminaUI.settings.nav.extension"), icon: <LuPuzzle size={15} /> },
+    { path: "/settings/about", label: t("LuminaUI.settings.nav.about"), icon: <LuInfo size={15} /> },
   ];
 
   return (

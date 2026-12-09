@@ -91,7 +91,7 @@ export const InstancesListPage: React.FC = () => {
           <div style={{ display: "flex", alignItems: "center", gap: 10, flex: 1, minWidth: 240 }}>
             <TextField
               leadingIcon={<LuSearch size={15} />}
-              placeholder={t("General.search", { defaultValue: "Search instances..." })}
+              placeholder={t("LuminaUI.instances.searchPlaceholder")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -100,7 +100,7 @@ export const InstancesListPage: React.FC = () => {
               icon={<LuStar size={13} />}
               onClick={() => setStarredOnly((v) => !v)}
             >
-              {t("InstancesPage.starred", { defaultValue: "Starred" })}
+              {t("LuminaUI.instances.starred")}
             </Chip>
           </div>
           <Button leftIcon={<LuPlus size={15} />} onClick={() => navigate("/instances/add-import")}>
@@ -164,7 +164,7 @@ export const InstancesListPage: React.FC = () => {
                     <IconButton
                       size="sm"
                       icon={<LuStar size={14} />}
-                      label="Star"
+                      label={t("LuminaUI.instances.starTip")}
                       onClick={(e) => {
                         e.stopPropagation();
                         InstanceService.updateInstanceConfig(inst.id, "starred", !inst.starred).then(
@@ -178,7 +178,7 @@ export const InstancesListPage: React.FC = () => {
                     <IconButton
                       size="sm"
                       icon={<LuFolderOpen size={14} />}
-                      label="Open Folder"
+                      label={t("LuminaUI.common.openFolder")}
                       onClick={async (e) => {
                         e.stopPropagation();
                         const res = await InstanceService.retrieveInstanceSubdirPath(
@@ -191,7 +191,7 @@ export const InstancesListPage: React.FC = () => {
                     <IconButton
                       size="sm"
                       icon={<LuPencil size={14} />}
-                      label="Rename"
+                      label={t("LuminaUI.common.rename")}
                       onClick={(e) => {
                         e.stopPropagation();
                         setRenameTarget({ id: inst.id, name: inst.name });
@@ -200,7 +200,7 @@ export const InstancesListPage: React.FC = () => {
                     <IconButton
                       size="sm"
                       icon={<LuSettings size={14} />}
-                      label="Details"
+                      label={t("LuminaUI.common.details")}
                       onClick={(e) => {
                         e.stopPropagation();
                         navigate(`/instances/details/${inst.id}/overview`);
@@ -209,7 +209,7 @@ export const InstancesListPage: React.FC = () => {
                     <IconButton
                       size="sm"
                       icon={<LuTrash2 size={14} />}
-                      label="Delete"
+                      label={t("LuminaUI.common.delete")}
                       onClick={(e) => {
                         e.stopPropagation();
                         InstanceService.deleteInstance(inst.id).then(refreshInstances);
@@ -237,11 +237,11 @@ export const InstancesListPage: React.FC = () => {
       <Dialog
         open={Boolean(renameTarget)}
         onClose={() => setRenameTarget(null)}
-        title="Rename Instance"
+        title={t("LuminaUI.instances.renameTitle")}
         footer={
           <>
             <Button variant="outlined" onClick={() => setRenameTarget(null)}>
-              {t("General.cancel", { defaultValue: "Cancel" })}
+              {t("LuminaUI.common.cancel")}
             </Button>
             <Button
               onClick={async () => {
@@ -259,7 +259,7 @@ export const InstancesListPage: React.FC = () => {
                 }
               }}
             >
-              {t("General.confirm", { defaultValue: "Confirm" })}
+              {t("LuminaUI.common.confirm")}
             </Button>
           </>
         }
@@ -361,7 +361,7 @@ export const AddImportInstancePage: React.FC = () => {
     if (!modpackPath) return;
     setSubmitting(true);
     try {
-      const name = instanceName.trim() || "Imported Modpack";
+      const name = instanceName.trim() || t("LuminaUI.instances.defaultImportedName");
       const res = await InstanceService.createInstance(
         directory,
         name,
@@ -388,22 +388,22 @@ export const AddImportInstancePage: React.FC = () => {
       <Card variant="glass" padding={20} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <IconButton icon={<LuArrowLeft size={16} />} label="Back" onClick={() => navigate("/instances/list")} />
+            <IconButton icon={<LuArrowLeft size={16} />} label={t("LuminaUI.common.back")} onClick={() => navigate("/instances/list")} />
             <div style={{ fontSize: 18, fontWeight: 600 }}>{t("InstancesLayout.top.add")}</div>
           </div>
           <Tabs
             activeKey={tab}
             onChange={setTab}
             tabs={[
-              { key: "install", label: "New Instance" },
-              { key: "import", label: "Import Modpack" },
+              { key: "install", label: t("LuminaUI.instances.tabNew") },
+              { key: "import", label: t("LuminaUI.instances.tabImport") },
             ]}
           />
         </div>
 
         <TextField
-          label={t("AddInstancePage.name", { defaultValue: "Instance Name" })}
-          placeholder={selectedGame?.id || "My Instance"}
+          label={t("LuminaUI.instances.instanceName")}
+          placeholder={selectedGame?.id || t("LuminaUI.instances.instanceNamePlaceholder")}
           value={instanceName}
           onChange={(e) => setInstanceName(e.target.value)}
         />
@@ -412,10 +412,10 @@ export const AddImportInstancePage: React.FC = () => {
           <>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
               {[
-                { key: "release", label: "Release" },
-                { key: "snapshot", label: "Snapshot" },
-                { key: "old_beta", label: "Old Beta" },
-                { key: "old_alpha", label: "Old Alpha" },
+                { key: "release", label: t("LuminaUI.instances.typeRelease") },
+                { key: "snapshot", label: t("LuminaUI.instances.typeSnapshot") },
+                { key: "old_beta", label: t("LuminaUI.instances.typeOldBeta") },
+                { key: "old_alpha", label: t("LuminaUI.instances.typeOldAlpha") },
               ].map((item) => (
                 <Chip key={item.key} selected={gameType === item.key} onClick={() => setGameType(item.key)}>
                   {item.label}
@@ -444,14 +444,14 @@ export const AddImportInstancePage: React.FC = () => {
                 ModLoaderType.Quilt,
               ].map((lt) => (
                 <Chip key={lt} selected={loaderType === lt} onClick={() => setLoaderType(lt)}>
-                  {lt === ModLoaderType.Unknown ? "Vanilla" : lt}
+                  {lt === ModLoaderType.Unknown ? t("LuminaUI.instances.vanilla") : lt}
                 </Chip>
               ))}
             </div>
 
             {loaderType !== ModLoaderType.Unknown && loaderVersions.length > 0 && (
               <Select
-                label={`${loaderType} Version`}
+                label={t("LuminaUI.instances.loaderVersion", { loader: loaderType })}
                 value={selectedLoader.version}
                 onChange={(ver) => {
                   const found = loaderVersions.find((v) => v.version === ver);
@@ -459,7 +459,7 @@ export const AddImportInstancePage: React.FC = () => {
                 }}
                 options={loaderVersions.slice(0, 25).map((v) => ({
                   value: v.version,
-                  label: v.stable ? `${v.version} (Recommended)` : v.version,
+                  label: v.stable ? `${v.version} (${t("LuminaUI.instances.recommended")})` : v.version,
                 }))}
               />
             )}
@@ -468,16 +468,16 @@ export const AddImportInstancePage: React.FC = () => {
               <Checkbox
                 checked={installFabricApi}
                 onChange={setInstallFabricApi}
-                label="Install Fabric API automatically"
+                label={t("LuminaUI.instances.autoFabricApi")}
               />
             )}
 
             <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
               <Button variant="outlined" onClick={() => navigate("/instances/list")}>
-                {t("General.cancel", { defaultValue: "Cancel" })}
+                {t("LuminaUI.common.cancel")}
               </Button>
               <Button loading={submitting} disabled={!selectedGame} onClick={handleInstall}>
-                {t("General.confirm", { defaultValue: "Install" })}
+                {t("LuminaUI.common.install")}
               </Button>
             </div>
           </>
@@ -489,23 +489,23 @@ export const AddImportInstancePage: React.FC = () => {
                 onClick={async () => {
                   const selected = await open({
                     multiple: false,
-                    filters: [{ name: "Modpack", extensions: ["mrpack", "zip"] }],
+                    filters: [{ name: t("LuminaUI.instances.modpackFilter"), extensions: ["mrpack", "zip"] }],
                   });
                   if (typeof selected === "string") setModpackPath(selected);
                 }}
               >
-                Select .mrpack / .zip
+                {t("LuminaUI.instances.selectModpack")}
               </Button>
               <span className="secondary-text ellipsis-text" style={{ fontSize: 12.5 }}>
-                {modpackPath || "No file selected"}
+                {modpackPath || t("LuminaUI.instances.noFileSelected")}
               </span>
             </div>
             <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
               <Button variant="outlined" onClick={() => navigate("/instances/list")}>
-                {t("General.cancel", { defaultValue: "Cancel" })}
+                {t("LuminaUI.common.cancel")}
               </Button>
               <Button loading={submitting} disabled={!modpackPath} onClick={handleImportModpack}>
-                Import
+                {t("LuminaUI.common.import")}
               </Button>
             </div>
           </div>
@@ -517,6 +517,7 @@ export const AddImportInstancePage: React.FC = () => {
 
 const InstanceDetailsShell: React.FC = () => {
   const { id } = useParams<{ id: string }>();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { getJavaInfos } = useLauncherConfig();
   const instanceCtx = React.useContext(InstanceContext);
@@ -554,7 +555,7 @@ const InstanceDetailsShell: React.FC = () => {
       <Card variant="glass" padding={18} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <IconButton icon={<LuArrowLeft size={16} />} label="Back" onClick={() => navigate("/instances/list")} />
+            <IconButton icon={<LuArrowLeft size={16} />} label={t("LuminaUI.common.back")} onClick={() => navigate("/instances/list")} />
             <div>
               <div style={{ fontSize: 17, fontWeight: 600 }}>{summary?.name || id}</div>
               <div className="secondary-text" style={{ fontSize: 12 }}>
@@ -573,14 +574,14 @@ const InstanceDetailsShell: React.FC = () => {
               leftIcon={<LuFolderOpen size={14} />}
               onClick={() => openInstanceSubdir?.(InstanceSubdirType.Root)}
             >
-              Folder
+              {t("LuminaUI.common.openFolder")}
             </Button>
             <Button
               size="sm"
               leftIcon={<LuPlay size={14} />}
               onClick={() => id && openSharedModal("launch", { instanceId: id })}
             >
-              Launch
+              {t("LaunchPage.button.launch")}
             </Button>
           </div>
         </div>
@@ -592,25 +593,25 @@ const InstanceDetailsShell: React.FC = () => {
             navigate(`/instances/details/${id}/${k}`);
           }}
           tabs={[
-            { key: "overview", label: "Overview" },
-            { key: "mods", label: "Mods" },
-            { key: "worlds", label: "Worlds" },
-            { key: "resourcepacks", label: "Resource Packs" },
-            { key: "shaderpacks", label: "Shaders" },
-            { key: "screenshots", label: "Screenshots" },
-            { key: "settings", label: "Settings" },
+            { key: "overview", label: t("LuminaUI.instances.tabs.overview") },
+            { key: "mods", label: t("LuminaUI.instances.tabs.mods") },
+            { key: "worlds", label: t("LuminaUI.instances.tabs.worlds") },
+            { key: "resourcepacks", label: t("LuminaUI.instances.tabs.resourcepacks") },
+            { key: "shaderpacks", label: t("LuminaUI.instances.tabs.shaderpacks") },
+            { key: "screenshots", label: t("LuminaUI.instances.tabs.screenshots") },
+            { key: "settings", label: t("LuminaUI.instances.tabs.settings") },
           ]}
         />
 
         {tab === "overview" && (
           <Card variant="elevated" padding={8}>
-            <OptionRow title="Minecraft Version" description={summary?.version} />
-            <OptionRow title="Mod Loader" description={`${summary?.modLoader.loaderType} ${summary?.modLoader.version || ""}`} />
+            <OptionRow title={t("LuminaUI.instances.mcVersion")} description={summary?.version} />
+            <OptionRow title={t("LuminaUI.instances.modLoader")} description={`${summary?.modLoader.loaderType} ${summary?.modLoader.version || ""}`} />
             <OptionRow
-              title="Mods Directory"
+              title={t("LuminaUI.instances.modsDir")}
               action={
                 <Button size="sm" variant="tonal" onClick={() => openInstanceSubdir?.(InstanceSubdirType.Mods)}>
-                  Open Mods
+                  {t("LuminaUI.instances.openMods")}
                 </Button>
               }
             />
@@ -625,7 +626,7 @@ const InstanceDetailsShell: React.FC = () => {
                 variant="tonal"
                 onClick={() =>
                   instanceCtx?.handleImportResources({
-                    filterName: "Mod JAR",
+                    filterName: t("LuminaUI.instances.modJarFilter"),
                     filterExt: ["jar"],
                     tgtDirType: InstanceSubdirType.Mods,
                     multiple: true,
@@ -634,14 +635,14 @@ const InstanceDetailsShell: React.FC = () => {
                   })
                 }
               >
-                Import .jar
+                {t("LuminaUI.instances.importJar")}
               </Button>
               <Button size="sm" variant="outlined" onClick={() => navigate("/discover")}>
-                Download Mods
+                {t("LuminaUI.instances.downloadMods")}
               </Button>
             </div>
             {mods.length === 0 ? (
-              <EmptyState title="No mods installed" />
+              <EmptyState title={t("LuminaUI.instances.emptyMods")} />
             ) : (
               mods.map((mod) => (
                 <Card key={mod.filePath} variant="elevated" padding={10}>
@@ -672,7 +673,7 @@ const InstanceDetailsShell: React.FC = () => {
         {tab === "worlds" && (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {worlds.length === 0 ? (
-              <EmptyState title="No worlds found" />
+              <EmptyState title={t("LuminaUI.instances.emptyWorlds")} />
             ) : (
               worlds.map((w, idx) => (
                 <Card key={w.name || idx} variant="elevated" padding={12}>
@@ -686,7 +687,7 @@ const InstanceDetailsShell: React.FC = () => {
         {tab === "resourcepacks" && (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {resourcePacks.length === 0 ? (
-              <EmptyState title="No resource packs" />
+              <EmptyState title={t("LuminaUI.instances.emptyResourcePacks")} />
             ) : (
               resourcePacks.map((rp) => (
                 <Card key={rp.filePath} variant="elevated" padding={12}>
@@ -700,7 +701,7 @@ const InstanceDetailsShell: React.FC = () => {
         {tab === "shaderpacks" && (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {shaderPacks.length === 0 ? (
-              <EmptyState title="No shader packs" />
+              <EmptyState title={t("LuminaUI.instances.emptyShaderPacks")} />
             ) : (
               shaderPacks.map((sp) => (
                 <Card key={sp.filePath} variant="elevated" padding={12}>
@@ -714,7 +715,7 @@ const InstanceDetailsShell: React.FC = () => {
         {tab === "screenshots" && (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {screenshots.length === 0 ? (
-              <EmptyState title="No screenshots" />
+              <EmptyState title={t("LuminaUI.instances.emptyScreenshots")} />
             ) : (
               screenshots.map((sc) => (
                 <Card key={sc.filePath} variant="elevated" padding={12}>
@@ -728,8 +729,8 @@ const InstanceDetailsShell: React.FC = () => {
         {tab === "settings" && (
           <Card variant="elevated" padding={8}>
             <OptionRow
-              title="Use Instance-Specific Settings"
-              description="Override global Java, memory, and window settings"
+              title={t("LuminaUI.instances.useSpecConfig")}
+              description={t("LuminaUI.instances.useSpecConfigDesc")}
               action={
                 <Switch
                   checked={Boolean(summary?.useSpecGameConfig)}
@@ -740,7 +741,7 @@ const InstanceDetailsShell: React.FC = () => {
             {gameConfig && (
               <>
                 <OptionRow
-                  title="Auto Memory Allocation"
+                  title={t("LuminaUI.settings.game.autoMemory")}
                   action={
                     <Switch
                       checked={gameConfig.performance.autoMemAllocation}
@@ -751,7 +752,7 @@ const InstanceDetailsShell: React.FC = () => {
                   }
                 />
                 <OptionRow
-                  title={`Max Memory (${gameConfig.performance.maxMemAllocation} MB)`}
+                  title={t("LuminaUI.settings.game.maxMemory", { mb: gameConfig.performance.maxMemAllocation })}
                   action={
                     <div style={{ width: 180 }}>
                       <Slider
@@ -768,7 +769,7 @@ const InstanceDetailsShell: React.FC = () => {
                 />
                 {javaInfos.length > 0 && (
                   <OptionRow
-                    title="Java Runtime"
+                    title={t("LuminaUI.instances.javaRuntime")}
                     action={
                       <Select
                         value={gameConfig.gameJava.execPath}
@@ -784,10 +785,10 @@ const InstanceDetailsShell: React.FC = () => {
                   />
                 )}
                 <OptionRow
-                  title="Reset to Global"
+                  title={t("LuminaUI.instances.resetToGlobal")}
                   action={
                     <Button size="sm" variant="outlined" onClick={() => instanceCtx?.handleResetInstanceGameConfig()}>
-                      Reset
+                      {t("LuminaUI.common.reset")}
                     </Button>
                   }
                 />

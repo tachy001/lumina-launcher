@@ -93,7 +93,7 @@ export const AccountsPage: React.FC = () => {
             {t("HeadNavBar.navList.accounts")}
           </div>
           <Button size="sm" leftIcon={<LuPlus size={14} />} onClick={() => setAddOpen(true)}>
-            {t("AccountsPage.add", { defaultValue: "Add Account" })}
+            {t("LuminaUI.accounts.addAccount")}
           </Button>
         </div>
 
@@ -102,7 +102,7 @@ export const AccountsPage: React.FC = () => {
             title={t("LaunchPage.Text.noSelectedPlayer")}
             action={
               <Button size="sm" onClick={() => setAddOpen(true)}>
-                {t("AccountsPage.add", { defaultValue: "Add Account" })}
+                {t("LuminaUI.accounts.addAccount")}
               </Button>
             }
           />
@@ -144,7 +144,7 @@ export const AccountsPage: React.FC = () => {
                     <IconButton
                       size="sm"
                       icon={<LuRefreshCw size={14} />}
-                      label="Refresh"
+                      label={t("LuminaUI.common.refresh")}
                       onClick={(e) => {
                         e.stopPropagation();
                         AccountService.refreshPlayer(player.id).then(refreshPlayers);
@@ -153,7 +153,7 @@ export const AccountsPage: React.FC = () => {
                     <IconButton
                       size="sm"
                       icon={<LuTrash2 size={14} />}
-                      label="Delete"
+                      label={t("LuminaUI.common.delete")}
                       onClick={(e) => {
                         e.stopPropagation();
                         AccountService.deletePlayer(player.id).then(refreshPlayers);
@@ -190,37 +190,39 @@ export const AccountsPage: React.FC = () => {
       <Dialog
         open={addOpen}
         onClose={() => setAddOpen(false)}
-        title={t("AccountsPage.add", { defaultValue: "Add Account" })}
+        title={t("LuminaUI.accounts.addAccount")}
       >
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           <Tabs
             activeKey={addTab}
             onChange={setAddTab}
             tabs={[
-              { key: "offline", label: t("Enums.playerTypes.offline", { defaultValue: "Offline" }) },
-              { key: "microsoft", label: "Microsoft" },
+              { key: "offline", label: t("LuminaUI.accounts.offlineTab") },
+              { key: "microsoft", label: t("LuminaUI.accounts.microsoftTab") },
             ]}
           />
           {addTab === "offline" ? (
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               <TextField
-                label={t("AccountsPage.username", { defaultValue: "Player Name" })}
+                label={t("LuminaUI.accounts.playerName")}
                 value={offlineName}
                 onChange={(e) => setOfflineName(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleAddOffline()}
               />
-              <Button onClick={handleAddOffline}>{t("General.confirm", { defaultValue: "Confirm" })}</Button>
+              <Button onClick={handleAddOffline}>{t("LuminaUI.common.confirm")}</Button>
             </div>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               {oauthCode ? (
                 <Card variant="filled" padding={12}>
-                  <div style={{ fontSize: 12.5 }} className="secondary-text">Device Code</div>
+                  <div style={{ fontSize: 12.5 }} className="secondary-text">
+                    {t("LuminaUI.accounts.deviceCode")}
+                  </div>
                   <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: 2 }}>{oauthCode}</div>
                 </Card>
               ) : (
                 <Button onClick={handleStartOauth}>
-                  {t("AccountsPage.microsoftLogin", { defaultValue: "Sign in with Microsoft" })}
+                  {t("LuminaUI.accounts.microsoftSignIn")}
                 </Button>
               )}
             </div>

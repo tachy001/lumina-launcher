@@ -135,7 +135,7 @@ export const DiscoverPage: React.FC = () => {
         sha1: file.sha1 || undefined,
       } as any,
     ]);
-    toast({ title: t("DownloadsPage.added", { defaultValue: "Added to download queue" }), status: "success" });
+    toast({ title: t("LuminaUI.downloads.added"), status: "success" });
     setActiveResource(null);
   };
 
@@ -148,7 +148,7 @@ export const DiscoverPage: React.FC = () => {
             onChange={setMainTab}
             tabs={[
               { key: "resources", label: t("HeadNavBar.navList.discover"), icon: <LuSearch size={14} /> },
-              { key: "news", label: t("DiscoverPage.news", { defaultValue: "News" }), icon: <LuNewspaper size={14} /> },
+              { key: "news", label: t("LuminaUI.discover.newsTab"), icon: <LuNewspaper size={14} /> },
             ]}
           />
           {mainTab === "resources" && (
@@ -175,9 +175,7 @@ export const DiscoverPage: React.FC = () => {
               <div style={{ flex: 1, minWidth: 220 }}>
                 <TextField
                   leadingIcon={<LuSearch size={15} />}
-                  placeholder={t("DiscoverPage.searchPlaceholder", {
-                    defaultValue: "Search mods, modpacks, resource packs, shaders...",
-                  })}
+                  placeholder={t("LuminaUI.discover.searchPlaceholder")}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && handleSearch()}
@@ -188,10 +186,10 @@ export const DiscoverPage: React.FC = () => {
 
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
               {[
-                { type: OtherResourceType.Mod, label: "Mods" },
-                { type: OtherResourceType.ModPack, label: "Modpacks" },
-                { type: OtherResourceType.ResourcePack, label: "Resource Packs" },
-                { type: OtherResourceType.ShaderPack, label: "Shaders" },
+                { type: OtherResourceType.Mod, label: t("LuminaUI.discover.typeMod") },
+                { type: OtherResourceType.ModPack, label: t("LuminaUI.discover.typeModpack") },
+                { type: OtherResourceType.ResourcePack, label: t("LuminaUI.discover.typeResourcePack") },
+                { type: OtherResourceType.ShaderPack, label: t("LuminaUI.discover.typeShader") },
               ].map((item) => (
                 <Chip
                   key={item.type}
@@ -208,7 +206,7 @@ export const DiscoverPage: React.FC = () => {
                 <CircularProgress size={28} />
               </div>
             ) : results.length === 0 ? (
-              <EmptyState title={t("DiscoverPage.empty", { defaultValue: "No results found" })} />
+              <EmptyState title={t("LuminaUI.discover.empty")} />
             ) : (
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 12 }}>
                 {results.map((item, idx) => (
@@ -245,7 +243,11 @@ export const DiscoverPage: React.FC = () => {
                         {item.translatedDescription || item.description}
                       </div>
                       <div style={{ display: "flex", gap: 6, marginTop: 6, flexWrap: "wrap" }}>
-                        <Tag tone="primary">{item.downloads.toLocaleString()} DL</Tag>
+                        <Tag tone="primary">
+                          {t("LuminaUI.discover.downloadsCount", {
+                            count: item.downloads.toLocaleString(),
+                          })}
+                        </Tag>
                         {item.author && <Tag tone="neutral">{item.author}</Tag>}
                       </div>
                     </div>
@@ -255,7 +257,7 @@ export const DiscoverPage: React.FC = () => {
             )}
           </>
         ) : news.length === 0 ? (
-          <EmptyState title={t("DiscoverPage.noNews", { defaultValue: "No news loaded yet" })} />
+          <EmptyState title={t("LuminaUI.discover.noNews")} />
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {news.map((post, i) => (
@@ -297,7 +299,7 @@ export const DiscoverPage: React.FC = () => {
               <CircularProgress size={24} />
             </div>
           ) : versionPacks.length === 0 ? (
-            <EmptyState title="No compatible files found" />
+            <EmptyState title={t("LuminaUI.discover.noCompatibleFiles")} />
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 300, overflowY: "auto" }}>
               {versionPacks.flatMap((p) => p.items).slice(0, 20).map((file, idx) => (
@@ -313,7 +315,7 @@ export const DiscoverPage: React.FC = () => {
                       leftIcon={<LuDownload size={13} />}
                       onClick={() => handleInstallFile(file)}
                     >
-                      Install
+                      {t("LuminaUI.common.install")}
                     </Button>
                   </div>
                 </Card>

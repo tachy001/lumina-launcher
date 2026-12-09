@@ -16,9 +16,7 @@ const LaunchModal: React.FC<{
   const { t } = useTranslation();
   const toast = useToast();
   const { selectedPlayer } = useGlobalData();
-  const [statusText, setStatusText] = useState(
-    t("LaunchModal.preparing", { defaultValue: "Preparing launch..." })
-  );
+  const [statusText, setStatusText] = useState(t("LuminaUI.modals.preparing"));
   const [errorText, setErrorText] = useState<string | null>(null);
 
   useEffect(() => {
@@ -30,7 +28,7 @@ const LaunchModal: React.FC<{
 
     (async () => {
       try {
-        setStatusText(t("LaunchModal.step1", { defaultValue: "Selecting Java runtime..." }));
+        setStatusText(t("LuminaUI.modals.step1"));
         const s1 = await LaunchService.selectSuitableJRE(instanceId);
         if (cancelled) return;
         if (s1.status !== "success") {
@@ -38,7 +36,7 @@ const LaunchModal: React.FC<{
           return;
         }
 
-        setStatusText(t("LaunchModal.step2", { defaultValue: "Validating game files..." }));
+        setStatusText(t("LuminaUI.modals.step2"));
         const s2 = await LaunchService.validateGameFiles();
         if (cancelled) return;
         if (s2.status !== "success") {
@@ -46,7 +44,7 @@ const LaunchModal: React.FC<{
           return;
         }
 
-        setStatusText(t("LaunchModal.step3", { defaultValue: "Verifying account..." }));
+        setStatusText(t("LuminaUI.modals.step3"));
         const s3 = await LaunchService.validateSelectedPlayer();
         if (cancelled) return;
         if (s3.status !== "success") {
@@ -54,11 +52,11 @@ const LaunchModal: React.FC<{
           return;
         }
 
-        setStatusText(t("LaunchModal.launching", { defaultValue: "Starting Minecraft..." }));
+        setStatusText(t("LuminaUI.modals.launching"));
         const res = await LaunchService.launchGame();
         if (cancelled) return;
         if (res.status === "success") {
-          toast({ title: t("LaunchModal.started", { defaultValue: "Game launched" }), status: "success" });
+          toast({ title: t("LuminaUI.modals.started"), status: "success" });
           onClose();
         } else {
           setErrorText(res.details || res.message);
@@ -80,7 +78,7 @@ const LaunchModal: React.FC<{
       title={t("LaunchPage.button.launch")}
       footer={
         <Button variant="outlined" onClick={onClose}>
-          {t("General.close", { defaultValue: "Close" })}
+          {t("LuminaUI.common.close")}
         </Button>
       }
     >
@@ -155,7 +153,7 @@ export const SharedModalsHost: React.FC = () => {
                       <Checkbox
                         checked={suppressChecked}
                         onChange={setSuppressChecked}
-                        label={t("General.dontShowAgain", { defaultValue: "Don't show again" })}
+                        label={t("LuminaUI.common.dontShowAgain")}
                       />
                     )}
                   </div>
@@ -168,7 +166,7 @@ export const SharedModalsHost: React.FC = () => {
                           close();
                         }}
                       >
-                        {btnCancel || t("General.cancel", { defaultValue: "Cancel" })}
+                        {btnCancel || t("LuminaUI.common.cancel")}
                       </Button>
                     )}
                     <Button
@@ -182,7 +180,7 @@ export const SharedModalsHost: React.FC = () => {
                         close();
                       }}
                     >
-                      {btnOK || t("General.ok", { defaultValue: "OK" })}
+                      {btnOK || t("LuminaUI.common.ok")}
                     </Button>
                   </div>
                 </div>
@@ -215,9 +213,7 @@ export const SharedModalsHost: React.FC = () => {
               <TextField
                 autoFocus
                 leadingIcon={<LuSearch size={15} />}
-                placeholder={t("SpotlightSearch.placeholder", {
-                  defaultValue: "Search instances, pages...",
-                })}
+                placeholder={t("LuminaUI.modals.spotlightPlaceholder")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -267,14 +263,12 @@ export const SharedModalsHost: React.FC = () => {
                     close();
                   }}
                 >
-                  {t("General.ok", { defaultValue: "Get Started" })}
+                  {t("LuminaUI.common.getStarted")}
                 </Button>
               }
             >
               <p className="secondary-text" style={{ margin: 0 }}>
-                {t("WelcomeAndTermsModal.subtitle", {
-                  defaultValue: "Welcome to Lumina Launcher — bright, fast, and Material Design 3.",
-                })}
+                {t("LuminaUI.modals.welcomeSubtitle")}
               </p>
             </Dialog>
           );

@@ -28,7 +28,7 @@ export const DownloadsPage: React.FC = () => {
           }}
         >
           <div style={{ fontSize: 18, fontWeight: 600 }}>
-            {t("DownloadsPage.title", { defaultValue: "Downloads" })}
+            {t("LuminaUI.downloads.title")}
           </div>
           {tasks.length > 0 && (
             <Button
@@ -37,17 +37,15 @@ export const DownloadsPage: React.FC = () => {
               leftIcon={<LuTrash2 size={14} />}
               onClick={handleClearDownloadHistory}
             >
-              {t("DownloadsPage.clearHistory", { defaultValue: "Clear" })}
+              {t("LuminaUI.downloads.clear")}
             </Button>
           )}
         </div>
 
         {tasks.length === 0 ? (
           <EmptyState
-            title={t("DownloadsPage.empty", { defaultValue: "No active downloads" })}
-            description={t("DownloadsPage.emptyDesc", {
-              defaultValue: "Game installations and mod downloads will appear here.",
-            })}
+            title={t("LuminaUI.downloads.empty")}
+            description={t("LuminaUI.downloads.emptyDesc")}
           />
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -70,20 +68,20 @@ export const DownloadsPage: React.FC = () => {
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                     <Tag tone={group.state === DownloadGroupState.Finished ? "success" : "primary"}>
-                      {group.state}
+                      {t(`LuminaUI.downloads.states.${group.state}`, { defaultValue: group.state })}
                     </Tag>
                     {group.state === DownloadGroupState.Paused ? (
                       <IconButton
                         size="sm"
                         icon={<LuPlay size={14} />}
-                        label="Resume"
+                        label={t("LuminaUI.downloads.resume")}
                         onClick={() => handleResumeDownloadGroup(group.id)}
                       />
                     ) : group.state !== DownloadGroupState.Finished ? (
                       <IconButton
                         size="sm"
                         icon={<LuPause size={14} />}
-                        label="Pause"
+                        label={t("LuminaUI.downloads.pause")}
                         onClick={() => handlePauseDownloadGroup(group.id)}
                       />
                     ) : null}
@@ -91,14 +89,14 @@ export const DownloadsPage: React.FC = () => {
                       <IconButton
                         size="sm"
                         icon={<LuRotateCcw size={14} />}
-                        label="Retry"
+                        label={t("LuminaUI.downloads.retry")}
                         onClick={() => handleRetryDownloadGroup(group.id)}
                       />
                     )}
                     <IconButton
                       size="sm"
                       icon={<LuX size={14} />}
-                      label="Cancel"
+                      label={t("LuminaUI.common.cancel")}
                       onClick={() => handleCancelDownloadGroup(group.id)}
                     />
                   </div>

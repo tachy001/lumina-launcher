@@ -43,7 +43,7 @@ export const StandaloneGameLogPage: React.FC = () => {
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
           <div style={{ width: 240 }}>
             <TextField
-              placeholder={t("General.search", { defaultValue: "Filter logs..." })}
+              placeholder={t("LuminaUI.standalone.filterLogs")}
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
             />
@@ -53,13 +53,13 @@ export const StandaloneGameLogPage: React.FC = () => {
             variant="tonal"
             onClick={() => navigator.clipboard?.writeText(filtered.join("\n"))}
           >
-            Copy
+            {t("LuminaUI.common.copy")}
           </Button>
         </div>
       </div>
       <Card variant="outlined" style={{ flex: 1, padding: 12, overflowY: "auto", fontFamily: "monospace", fontSize: 12 }}>
         {filtered.length === 0 ? (
-          <EmptyState title={t("GameLogPage.empty", { defaultValue: "Waiting for game output..." })} />
+          <EmptyState title={t("LuminaUI.standalone.waitingLogs")} />
         ) : (
           filtered.map((line, i) => <div key={i}>{line}</div>)
         )}
@@ -94,7 +94,7 @@ export const StandaloneGameErrorPage: React.FC = () => {
       </div>
       {clues.length > 0 && (
         <Card variant="elevated" padding={14}>
-          <div style={{ fontWeight: 600, marginBottom: 8 }}>Crash Clues</div>
+          <div style={{ fontWeight: 600, marginBottom: 8 }}>{t("LuminaUI.standalone.crashClues")}</div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
             {clues.map((c, idx) => (
               <Tag key={idx} tone="warning">
@@ -105,7 +105,7 @@ export const StandaloneGameErrorPage: React.FC = () => {
         </Card>
       )}
       <Card variant="outlined" padding={14} style={{ fontFamily: "monospace", fontSize: 12, whiteSpace: "pre-wrap", maxHeight: 320, overflowY: "auto" }}>
-        {rawLogs.join("\n") || "No crash details provided."}
+        {rawLogs.join("\n") || t("LuminaUI.standalone.noCrashDetails")}
       </Card>
       <div style={{ display: "flex", gap: 8 }}>
         {launchingId > 0 && (
@@ -116,11 +116,11 @@ export const StandaloneGameErrorPage: React.FC = () => {
               if (dest) await LaunchService.exportGameCrashInfo(launchingId, dest);
             }}
           >
-            Export Crash Report
+            {t("LuminaUI.standalone.exportCrash")}
           </Button>
         )}
         <Button variant="tonal" onClick={() => window.close()}>
-          {t("General.close", { defaultValue: "Close" })}
+          {t("LuminaUI.common.close")}
         </Button>
       </div>
     </div>
@@ -128,6 +128,7 @@ export const StandaloneGameErrorPage: React.FC = () => {
 };
 
 export const StandaloneExtensionPage: React.FC = () => {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const { renderStandaloneExtensionPage } = useExtensionHost() as any;
   const identifier = searchParams.get("identifier") || "";
@@ -139,7 +140,10 @@ export const StandaloneExtensionPage: React.FC = () => {
 
   return (
     <div style={{ padding: 24 }}>
-      <EmptyState title={`Extension: ${identifier || "Unknown"}`} description={routePath} />
+      <EmptyState
+        title={identifier || t("LuminaUI.standalone.unknownExtension")}
+        description={routePath}
+      />
     </div>
   );
 };
