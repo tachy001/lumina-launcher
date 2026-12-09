@@ -3392,11 +3392,23 @@
         "maxMemory": "Max Memory ({{mb}} MB)",
         "versionIsolation": "Version Isolation",
         "showGameLog": "Show Game Log Window",
-        "jvmArgs": "JVM Arguments"
+        "jvmArgs": "JVM Arguments",
+        "gameDirsTitle": "Game Directories",
+        "addGameDir": "Add Game Directory",
+        "dirName": "Directory Name",
+        "dirPath": "Directory Path",
+        "selectDir": "Select .minecraft Directory",
+        "emptyDirs": "No game directory configured yet. Click the button above to add one.",
+        "defaultDirName": "Default"
       },
       "java": {
         "detectedTitle": "Detected Java Runtimes ({{count}})",
-        "addJava": "Add Java"
+        "addJava": "Add Java",
+        "downloadMojangJava": "Download Official Java",
+        "mojangJavaTitle": "Download Mojang Official Java Runtime",
+        "noMojangJava": "No official Java versions available",
+        "downloadBtn": "Download",
+        "removeExtraJava": "Remove custom Java path"
       },
       "extension": {
         "title": "Extensions ({{count}})",
@@ -3454,7 +3466,18 @@
       "useSpecConfig": "Use Instance-Specific Settings",
       "useSpecConfigDesc": "Override global Java, memory, and window settings",
       "javaRuntime": "Java Runtime",
-      "resetToGlobal": "Reset to Global"
+      "resetToGlobal": "Reset to Global",
+      "gameDir": "Target Game Directory",
+      "modpackPreview": "Modpack Preview",
+      "modpackAuthor": "Author: {{author}}",
+      "importResourcePack": "Import Resource Pack (.zip)",
+      "importShaderPack": "Import Shader Pack (.zip)",
+      "resourcePackFilter": "Resource Pack Archive",
+      "shaderPackFilter": "Shader Pack Archive",
+      "searchModsPlaceholder": "Search installed mods...",
+      "deleteConfirmTitle": "Confirm Delete",
+      "deleteConfirmBody": "Are you sure you want to permanently delete {{name}}? This action cannot be undone.",
+      "globalInheritedHint": "Currently inheriting global game settings. Enable the switch above to override per-instance."
     },
     "accounts": {
       "addAccount": "Add Account",
@@ -3462,7 +3485,24 @@
       "microsoftTab": "Microsoft",
       "playerName": "Player Name",
       "deviceCode": "Device Code",
-      "microsoftSignIn": "Sign in with Microsoft"
+      "microsoftSignIn": "Sign in with Microsoft",
+      "thirdPartyTab": "Authlib-Injector",
+      "authServer": "Auth Server",
+      "addAuthServer": "Add Auth Server",
+      "authServerUrlPlaceholder": "Enter Yggdrasil API or server homepage URL",
+      "emailOrUser": "Email / Username",
+      "password": "Password",
+      "selectProfileTitle": "Select Profile to Add",
+      "changeSkin": "Change Skin",
+      "skinSteve": "Steve",
+      "skinAlex": "Alex",
+      "uploadLocalSkin": "Upload Local Skin (.png)",
+      "skinModelSlim": "Slim (Alex)",
+      "skinModelDefault": "Classic (Steve)",
+      "skinFilter": "PNG Skin Texture",
+      "reloginTitle": "Session Expired",
+      "tokenExpiredDesc": "The selected player session has expired. Please refresh or sign in again in Accounts.",
+      "openVerifyPage": "Open Microsoft Verification"
     },
     "discover": {
       "newsTab": "News",
@@ -3492,7 +3532,27 @@
         "Failed": "Failed",
         "Cancelled": "Cancelled",
         "Draining": "Draining",
-        "Pending": "Pending"
+        "Pending": "Pending",
+        "queued": "Queued",
+        "active": "Downloading",
+        "paused": "Paused",
+        "draining": "Finalizing",
+        "finished": "Completed",
+        "completed": "Completed",
+        "failed": "Failed",
+        "cancelled": "Cancelled"
+      },
+      "groupTypes": {
+        "game-client": "Install Game Client",
+        "game-client-w-java": "Install Game & Java",
+        "change-mod-loader": "Change Mod Loader",
+        "change-optifine": "Install OptiFine",
+        "mod": "Download Mod",
+        "resourcepack": "Download Resource Pack",
+        "shader": "Download Shader Pack",
+        "modpack": "Download Modpack",
+        "mojang-java": "Download Official Java",
+        "launcher-update": "Launcher Update"
       }
     },
     "modals": {
@@ -3503,7 +3563,11 @@
       "launching": "Starting Minecraft...",
       "started": "Game launched",
       "spotlightPlaceholder": "Search instances, pages...",
-      "welcomeSubtitle": "Welcome to Lumina Launcher — bright, fast, and Material Design 3."
+      "welcomeSubtitle": "Welcome to Lumina Launcher — bright, fast, and Material Design 3.",
+      "importModpackTitle": "Modpack Downloaded",
+      "importModpackDesc": "Modpack saved to: {{path}}. Create a new instance now?",
+      "importNow": "Import Now",
+      "goToAccounts": "Go to Accounts"
     },
     "standalone": {
       "filterLogs": "Filter logs...",

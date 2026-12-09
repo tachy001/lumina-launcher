@@ -296,7 +296,7 @@ structstruck::strike! {
         deserialize_with = "deserialize_background"
       )]
       pub background: struct AppearanceBackgroundConfig {
-        #[default = "%built-in:Meadow"]
+        #[default = "%built-in:Horizon"]
         pub choice: String,
         pub random_custom: bool,
         pub auto_darken: bool,

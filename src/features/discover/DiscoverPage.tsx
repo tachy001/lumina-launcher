@@ -1,7 +1,9 @@
+import { appCacheDir, join } from "@tauri-apps/api/path";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import React, { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LuDownload, LuExternalLink, LuNewspaper, LuSearch } from "react-icons/lu";
+import { useLauncherConfig } from "@/contexts/config";
 import { useGlobalData } from "@/contexts/global-data";
 import { useTaskContext } from "@/contexts/task";
 import { useToast } from "@/contexts/toast";
@@ -28,6 +30,7 @@ import {
 export const DiscoverPage: React.FC = () => {
   const { t } = useTranslation();
   const toast = useToast();
+  const { config } = useLauncherConfig();
   const { selectedInstance, getInstanceList } = useGlobalData();
   const { handleSubmitDownloadGroup } = useTaskContext();
   const instances = getInstanceList() || [];
@@ -93,11 +96,12 @@ export const DiscoverPage: React.FC = () => {
     if (!item.id) return;
     setLoadingVersions(true);
     try {
+      const isModpack = item.type === OtherResourceType.ModPack;
       const inst = instances.find((i) => i.id === (selectedInstance?.id || instances[0]?.id));
       const res = await ResourceService.fetchResourceVersionPacks(
         item.id,
-        inst?.modLoader?.loaderType || ("All" as ModLoaderType | "All"),
-        inst?.version ? [inst.version] : [],
+        isModpack ? "All" : inst?.modLoader?.loaderType || ("All" as ModLoaderType | "All"),
+        isModpack ? [] : inst?.version ? [inst.version] : [],
         item.source || source,
         item.type
       );
@@ -112,28 +116,52 @@ export const DiscoverPage: React.FC = () => {
   };
 
   const handleInstallFile = async (file: OtherResourceFileInfo) => {
+    const displayName = activeResource?.translatedName || activeResource?.name || file.name;
+    if (activeResource?.type === OtherResourceType.ModPack) {
+      const baseDir = config.download.cache.directory || (await appCacheDir());
+      const dest = await join(baseDir, file.fileName);
+      handleSubmitDownloadGroup(`modpack?${displayName}`, [
+        {
+          name: file.fileName,
+          executor: "download",
+          spec: { url: file.downloadUrl },
+          dest,
+          sha1: file.sha1 || undefined,
+        },
+      ]);
+      toast({ title: t("LuminaUI.downloads.added"), status: "success" });
+      setActiveResource(null);
+      return;
+    }
+
     const instId = targetInstanceId || selectedInstance?.id;
     if (!instId) {
       toast({ title: t("LaunchPage.Text.noSelectedGame"), status: "warning" });
       return;
     }
-    const subdir =
-      activeResource?.type === OtherResourceType.ResourcePack
-        ? InstanceSubdirType.ResourcePacks
-        : activeResource?.type === OtherResourceType.ShaderPack
-          ? InstanceSubdirType.ShaderPacks
-          : InstanceSubdirType.Mods;
+    const isResPack = activeResource?.type === OtherResourceType.ResourcePack;
+    const isShader = activeResource?.type === OtherResourceType.ShaderPack;
+    const subdir = isResPack
+      ? InstanceSubdirType.ResourcePacks
+      : isShader
+        ? InstanceSubdirType.ShaderPacks
+        : InstanceSubdirType.Mods;
+    const prefix = isResPack ? "resourcepack" : isShader ? "shader" : "mod";
+
     const dirRes = await InstanceService.retrieveInstanceSubdirPath(instId, subdir);
     if (dirRes.status !== "success") {
       toast({ title: dirRes.message, description: dirRes.details, status: "error" });
       return;
     }
-    handleSubmitDownloadGroup(`${activeResource?.translatedName || activeResource?.name} - ${file.name}`, [
+    const dest = await join(dirRes.data, file.fileName);
+    handleSubmitDownloadGroup(`${prefix}?${displayName}`, [
       {
-        urls: [file.downloadUrl],
-        savePath: `${dirRes.data}/${file.fileName}`,
+        name: file.fileName,
+        executor: "download",
+        spec: { url: file.downloadUrl },
+        dest,
         sha1: file.sha1 || undefined,
-      } as any,
+      },
     ]);
     toast({ title: t("LuminaUI.downloads.added"), status: "success" });
     setActiveResource(null);
@@ -286,7 +314,7 @@ export const DiscoverPage: React.FC = () => {
         maxWidth={560}
       >
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          {instances.length > 0 && (
+          {activeResource?.type !== OtherResourceType.ModPack && instances.length > 0 && (
             <Select
               label={t("HeadNavBar.navList.instances")}
               value={targetInstanceId}

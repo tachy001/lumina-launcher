@@ -1,5 +1,5 @@
 import i18n from "i18next";
-import React, { useEffect } from "react";
+import React, { Suspense, lazy, useEffect } from "react";
 import { initReactI18next } from "react-i18next";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { LauncherConfigContextProvider } from "@/contexts/config";
@@ -9,23 +9,38 @@ import { RoutingHistoryContextProvider } from "@/contexts/routing-history";
 import { SharedModalContextProvider } from "@/contexts/shared-modal";
 import { TaskContextProvider } from "@/contexts/task";
 import { ToastContextProvider } from "@/contexts/toast";
-import { AccountsPage } from "@/features/accounts/AccountsPage";
-import { DiscoverPage } from "@/features/discover/DiscoverPage";
-import { DownloadsPage } from "@/features/downloads/DownloadsPage";
-import { InstancesRoutes } from "@/features/instances/InstancesPages";
 import { LaunchPage } from "@/features/launch/LaunchPage";
 import { SharedModalsHost } from "@/features/modals/SharedModalsHost";
-import { SettingsRoutes } from "@/features/settings/SettingsPages";
 import { AppShell } from "@/features/shell/AppShell";
-import {
-  StandaloneExtensionPage,
-  StandaloneGameErrorPage,
-  StandaloneGameLogPage,
-} from "@/features/standalone/StandalonePages";
 import { localeResources } from "@/locales";
 import { M3ThemeProvider } from "@/ui";
 import { isProd } from "@/utils/env";
 import { setupLogger } from "@/utils/logging";
+
+const AccountsPage = lazy(() =>
+  import("@/features/accounts/AccountsPage").then((m) => ({ default: m.AccountsPage }))
+);
+const DiscoverPage = lazy(() =>
+  import("@/features/discover/DiscoverPage").then((m) => ({ default: m.DiscoverPage }))
+);
+const DownloadsPage = lazy(() =>
+  import("@/features/downloads/DownloadsPage").then((m) => ({ default: m.DownloadsPage }))
+);
+const InstancesRoutes = lazy(() =>
+  import("@/features/instances/InstancesPages").then((m) => ({ default: m.InstancesRoutes }))
+);
+const SettingsRoutes = lazy(() =>
+  import("@/features/settings/SettingsPages").then((m) => ({ default: m.SettingsRoutes }))
+);
+const StandaloneGameLogPage = lazy(() =>
+  import("@/features/standalone/StandalonePages").then((m) => ({ default: m.StandaloneGameLogPage }))
+);
+const StandaloneGameErrorPage = lazy(() =>
+  import("@/features/standalone/StandalonePages").then((m) => ({ default: m.StandaloneGameErrorPage }))
+);
+const StandaloneExtensionPage = lazy(() =>
+  import("@/features/standalone/StandalonePages").then((m) => ({ default: m.StandaloneExtensionPage }))
+);
 
 i18n.use(initReactI18next).init({
   resources: localeResources,
@@ -71,19 +86,21 @@ export const App: React.FC = () => {
                   <TaskContextProvider>
                     <ExtensionHostContextProvider>
                       <AppShell>
-                        <Routes>
-                          <Route path="/" element={<Navigate to="/launch" replace />} />
-                          <Route path="/launch" element={<LaunchPage />} />
-                          <Route path="/instances/*" element={<InstancesRoutes />} />
-                          <Route path="/accounts" element={<AccountsPage />} />
-                          <Route path="/discover/*" element={<DiscoverPage />} />
-                          <Route path="/downloads" element={<DownloadsPage />} />
-                          <Route path="/settings/*" element={<SettingsRoutes />} />
-                          <Route path="/standalone/game-log" element={<StandaloneGameLogPage />} />
-                          <Route path="/standalone/game-error" element={<StandaloneGameErrorPage />} />
-                          <Route path="/standalone/extension" element={<StandaloneExtensionPage />} />
-                          <Route path="*" element={<Navigate to="/launch" replace />} />
-                        </Routes>
+                        <Suspense fallback={null}>
+                          <Routes>
+                            <Route path="/" element={<Navigate to="/launch" replace />} />
+                            <Route path="/launch" element={<LaunchPage />} />
+                            <Route path="/instances/*" element={<InstancesRoutes />} />
+                            <Route path="/accounts" element={<AccountsPage />} />
+                            <Route path="/discover/*" element={<DiscoverPage />} />
+                            <Route path="/downloads" element={<DownloadsPage />} />
+                            <Route path="/settings/*" element={<SettingsRoutes />} />
+                            <Route path="/standalone/game-log" element={<StandaloneGameLogPage />} />
+                            <Route path="/standalone/game-error" element={<StandaloneGameErrorPage />} />
+                            <Route path="/standalone/extension" element={<StandaloneExtensionPage />} />
+                            <Route path="*" element={<Navigate to="/launch" replace />} />
+                          </Routes>
+                        </Suspense>
                       </AppShell>
                       <SharedModalsHost />
                     </ExtensionHostContextProvider>

@@ -3388,11 +3388,23 @@
         "maxMemory": "最大記憶體分配 ({{mb}} MB)",
         "versionIsolation": "版本隔離（獨立存檔與模組目錄）",
         "showGameLog": "啟動遊戲時開啟即時日誌視窗",
-        "jvmArgs": "自訂額外 JVM 參數"
+        "jvmArgs": "自訂額外 JVM 參數",
+        "gameDirsTitle": "遊戲目錄列表",
+        "addGameDir": "新增遊戲目錄",
+        "dirName": "目錄名稱",
+        "dirPath": "目錄路徑",
+        "selectDir": "選擇 .minecraft 目錄",
+        "emptyDirs": "尚未設定遊戲目錄，請點擊右上角新增。",
+        "defaultDirName": "預設目錄"
       },
       "java": {
         "detectedTitle": "已偵測到的 Java 環境 ({{count}})",
-        "addJava": "手動新增 Java"
+        "addJava": "手動新增 Java",
+        "downloadMojangJava": "下載官方 Java",
+        "mojangJavaTitle": "下載 Mojang 官方 Java 執行環境",
+        "noMojangJava": "暫無可下載的官方 Java 版本",
+        "downloadBtn": "下載",
+        "removeExtraJava": "移除手動新增的 Java"
       },
       "extension": {
         "title": "已安裝擴充套件 ({{count}})",
@@ -3450,7 +3462,18 @@
       "useSpecConfig": "啟用目前實例獨立遊戲設定",
       "useSpecConfigDesc": "覆蓋全域的 Java 路徑、記憶體分配與遊戲設定",
       "javaRuntime": "Java 執行環境",
-      "resetToGlobal": "恢復為全域預設設定"
+      "resetToGlobal": "恢復為全域預設設定",
+      "gameDir": "目標遊戲目錄",
+      "modpackPreview": "整合包資訊預覽",
+      "modpackAuthor": "作者：{{author}}",
+      "importResourcePack": "匯入資源包 (.zip)",
+      "importShaderPack": "匯入光影包 (.zip)",
+      "resourcePackFilter": "資源包壓縮檔",
+      "shaderPackFilter": "光影包壓縮檔",
+      "searchModsPlaceholder": "搜尋已安裝的模組...",
+      "deleteConfirmTitle": "確認刪除",
+      "deleteConfirmBody": "確定要永久刪除 {{name}} 嗎？此操作無法復原。",
+      "globalInheritedHint": "目前使用全域預設遊戲設定；開啟上方開關後可覆寫此實例的獨立設定。"
     },
     "accounts": {
       "addAccount": "新增帳戶",
@@ -3458,7 +3481,24 @@
       "microsoftTab": "微軟正版",
       "playerName": "玩家名稱",
       "deviceCode": "微軟裝置驗證碼（請於瀏覽器中輸入）",
-      "microsoftSignIn": "使用 Microsoft 帳戶登入"
+      "microsoftSignIn": "使用 Microsoft 帳戶登入",
+      "thirdPartyTab": "外置登入",
+      "authServer": "認證伺服器",
+      "addAuthServer": "新增認證伺服器",
+      "authServerUrlPlaceholder": "輸入 Yggdrasil API 或伺服器首頁 URL",
+      "emailOrUser": "電子郵件 / 使用者名稱",
+      "password": "密碼",
+      "selectProfileTitle": "選擇要新增的角色",
+      "changeSkin": "更換外觀",
+      "skinSteve": "Steve",
+      "skinAlex": "Alex",
+      "uploadLocalSkin": "上傳本機外觀 (.png)",
+      "skinModelSlim": "纖細手臂 (Alex)",
+      "skinModelDefault": "經典手臂 (Steve)",
+      "skinFilter": "PNG 外觀貼圖",
+      "reloginTitle": "帳戶憑證已過期",
+      "tokenExpiredDesc": "目前玩家的登入憑證已過期，請前往帳戶管理頁面重新整理或登入。",
+      "openVerifyPage": "開啟微軟驗證頁面"
     },
     "discover": {
       "newsTab": "資訊動態",
@@ -3488,7 +3528,27 @@
         "Failed": "失敗",
         "Cancelled": "已取消",
         "Draining": "收尾中",
-        "Pending": "等待中"
+        "Pending": "等待中",
+        "queued": "排隊中",
+        "active": "下載中",
+        "paused": "已暫停",
+        "draining": "收尾中",
+        "finished": "已完成",
+        "completed": "已完成",
+        "failed": "失敗",
+        "cancelled": "已取消"
+      },
+      "groupTypes": {
+        "game-client": "安裝遊戲核心",
+        "game-client-w-java": "安裝遊戲核心與 Java",
+        "change-mod-loader": "更換模組載入器",
+        "change-optifine": "安裝 OptiFine",
+        "mod": "下載模組",
+        "resourcepack": "下載資源包",
+        "shader": "下載光影包",
+        "modpack": "下載整合包",
+        "mojang-java": "下載官方 Java",
+        "launcher-update": "啟動器更新"
       }
     },
     "modals": {
@@ -3499,7 +3559,11 @@
       "launching": "正在啟動 Minecraft...",
       "started": "遊戲已成功啟動",
       "spotlightPlaceholder": "搜尋遊戲實例並快速跳轉...",
-      "welcomeSubtitle": "歡迎使用晴嶼啟動器 Lumina Launcher —— 明快、極速、純粹的 Material Design 3 體驗。"
+      "welcomeSubtitle": "歡迎使用晴嶼啟動器 Lumina Launcher —— 明快、極速、純粹的 Material Design 3 體驗。",
+      "importModpackTitle": "整合包下載完成",
+      "importModpackDesc": "整合包已下載至：{{path}}，是否立即建立新實例？",
+      "importNow": "立即匯入",
+      "goToAccounts": "前往帳戶管理"
     },
     "standalone": {
       "filterLogs": "依關鍵字篩選日誌...",

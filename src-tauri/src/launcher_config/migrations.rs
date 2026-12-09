@@ -9,8 +9,6 @@ const LEGACY_BUILT_IN_BACKGROUNDS: &[&str] = &[
   "%built-in:Jokull",
   "%built-in:GNLXC",
   "%built-in:Florwyn",
-  "%built-in:SJTU-eastgate",
-  "%built-in:Horizon",
   "%built-in:Obsidian",
 ];
 
@@ -30,8 +28,10 @@ where
 {
   let mut payload = BackgroundPayload::deserialize(deserializer)?;
 
-  if LEGACY_BUILT_IN_BACKGROUNDS.contains(&payload.choice.as_str()) {
-    payload.choice = "%built-in:Meadow".to_string();
+  if LEGACY_BUILT_IN_BACKGROUNDS.contains(&payload.choice.as_str())
+    || payload.choice.starts_with("%built-in:SJTU")
+  {
+    payload.choice = "%built-in:Horizon".to_string();
     payload.auto_darken = false;
   }
 

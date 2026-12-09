@@ -77,6 +77,7 @@ pub fn compress_icon(wrapper: ImageWrapper) -> ImageWrapper {
   }
 }
 
+#[allow(dead_code)]
 #[async_trait]
 pub trait LocalModMetadataParser {
   type Metadata;
@@ -193,6 +194,7 @@ impl ModLoaderType {
     }
   }
 
+  #[allow(dead_code)]
   async fn parse_mod_info_from_dir(self, dir_path: &Path) -> Option<LocalModInfo> {
     match self {
       Self::Fabric => fabric::FabricModMetadataParser::parse_mod_info_from_dir(dir_path).await,
@@ -260,6 +262,7 @@ pub async fn get_mod_info_from_jar(
   )))
 }
 
+#[allow(dead_code)]
 pub async fn get_mod_info_from_dir(
   path: &Path,
   prior_loader_type: Option<ModLoaderType>,

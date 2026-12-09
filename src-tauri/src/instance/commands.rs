@@ -37,9 +37,10 @@ use crate::instance::helpers::modpack::export::{
 use crate::instance::helpers::modpack::import::{
   ModpackMetaInfo, extract_overrides, get_download_params,
 };
+#[allow(unused_imports)]
+use crate::instance::helpers::mods::common::get_mod_info_from_dir;
 use crate::instance::helpers::mods::common::{
-  check_potential_incompatibility, compress_icon, discover_local_mod_paths, get_mod_info_from_dir,
-  get_mod_info_from_jar,
+  check_potential_incompatibility, compress_icon, discover_local_mod_paths, get_mod_info_from_jar,
 };
 use crate::instance::helpers::options_txt::get_minecraft_lang_tag;
 use crate::instance::helpers::resourcepack::{

@@ -15,9 +15,11 @@ const LaunchModal: React.FC<{
 }> = ({ instanceId, onClose }) => {
   const { t } = useTranslation();
   const toast = useToast();
+  const navigate = useNavigate();
   const { selectedPlayer } = useGlobalData();
   const [statusText, setStatusText] = useState(t("LuminaUI.modals.preparing"));
   const [errorText, setErrorText] = useState<string | null>(null);
+  const [tokenExpired, setTokenExpired] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -51,6 +53,11 @@ const LaunchModal: React.FC<{
           setErrorText(s3.details || s3.message);
           return;
         }
+        if (s3.data === false) {
+          setTokenExpired(true);
+          setErrorText(t("LuminaUI.accounts.tokenExpiredDesc"));
+          return;
+        }
 
         setStatusText(t("LuminaUI.modals.launching"));
         const res = await LaunchService.launchGame();
@@ -71,15 +78,35 @@ const LaunchModal: React.FC<{
     };
   }, [instanceId, onClose, selectedPlayer, t, toast]);
 
+  const handleClose = () => {
+    if (!errorText) {
+      void LaunchService.cancelLaunchProcess();
+    }
+    onClose();
+  };
+
   return (
     <Dialog
       open
-      onClose={onClose}
+      onClose={handleClose}
       title={t("LaunchPage.button.launch")}
       footer={
-        <Button variant="outlined" onClick={onClose}>
-          {t("LuminaUI.common.close")}
-        </Button>
+        <div style={{ display: "flex", gap: 8 }}>
+          {tokenExpired && (
+            <Button
+              variant="filled"
+              onClick={() => {
+                onClose();
+                navigate("/accounts");
+              }}
+            >
+              {t("LuminaUI.modals.goToAccounts")}
+            </Button>
+          )}
+          <Button variant="outlined" onClick={handleClose}>
+            {t("LuminaUI.common.close")}
+          </Button>
+        </div>
       }
     >
       {errorText ? (
@@ -241,6 +268,43 @@ export const SharedModalsHost: React.FC = () => {
                   </button>
                 ))}
               </div>
+            </Dialog>
+          );
+        }
+
+        if (modal.key === "import-modpack") {
+          const { path = "", onCloseCallback } = modal.params || {};
+          const handleDismiss = () => {
+            onCloseCallback?.();
+            close();
+          };
+          return (
+            <Dialog
+              key={modal.modalId}
+              open
+              onClose={handleDismiss}
+              title={t("LuminaUI.modals.importModpackTitle")}
+              footer={
+                <div style={{ display: "flex", gap: 8 }}>
+                  <Button variant="outlined" onClick={handleDismiss}>
+                    {t("LuminaUI.common.cancel")}
+                  </Button>
+                  <Button
+                    variant="filled"
+                    onClick={() => {
+                      onCloseCallback?.();
+                      close();
+                      navigate(`/instances/add-import?modpack=${encodeURIComponent(path)}`);
+                    }}
+                  >
+                    {t("LuminaUI.modals.importNow")}
+                  </Button>
+                </div>
+              }
+            >
+              <p className="secondary-text" style={{ margin: 0, wordBreak: "break-all" }}>
+                {t("LuminaUI.modals.importModpackDesc", { path })}
+              </p>
             </Dialog>
           );
         }

@@ -1,4 +1,4 @@
-import { appLogDir } from "@tauri-apps/api/path";
+import { appLogDir, basename } from "@tauri-apps/api/path";
 import { open } from "@tauri-apps/plugin-dialog";
 import { openPath } from "@tauri-apps/plugin-opener";
 import React, { useState } from "react";
@@ -6,15 +6,18 @@ import { useTranslation } from "react-i18next";
 import {
   LuCpu,
   LuDownload,
+  LuFolderPlus,
   LuGamepad2,
   LuInfo,
   LuPalette,
   LuPuzzle,
   LuSettings,
+  LuTrash2,
 } from "react-icons/lu";
-import { Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { useLauncherConfig } from "@/contexts/config";
 import { useExtensionHost } from "@/contexts/extension/host";
+import { useGlobalData } from "@/contexts/global-data";
 import { useToast } from "@/contexts/toast";
 import { getWallpaperPrefs, WALLPAPER_PREFS_EVENT } from "@/features/shell/AppShell";
 import { localeResources } from "@/locales";
@@ -23,6 +26,10 @@ import { ExtensionService } from "@/services/extension";
 import {
   Button,
   Card,
+  CircularProgress,
+  Dialog,
+  EmptyState,
+  IconButton,
   M3_SEED_PALETTES,
   OptionRow,
   SegmentedButton,
@@ -364,11 +371,65 @@ const DownloadSettings: React.FC = () => {
 
 const GlobalGameSettings: React.FC = () => {
   const { t } = useTranslation();
+  const toast = useToast();
   const { config, update } = useLauncherConfig();
+  const { getInstanceList } = useGlobalData();
   const g = config.globalGameConfig;
+  const dirs = config.localGameDirectories || [];
+
+  const handleAddGameDir = async () => {
+    const selected = await open({ directory: true, multiple: false });
+    if (typeof selected !== "string") return;
+    const checkRes = await ConfigService.checkGameDirectory(selected);
+    if (checkRes.status !== "success") {
+      toast({ title: checkRes.message, description: checkRes.details, status: "error" });
+      return;
+    }
+    const finalDir = checkRes.data || selected;
+    const baseName = await basename(finalDir);
+    const name = baseName === ".minecraft" ? t("LuminaUI.settings.game.defaultDirName") : baseName;
+    const uniqueName = dirs.some((d) => d.name === name) ? `${name} (${dirs.length + 1})` : name;
+    update("localGameDirectories", [...dirs, { name: uniqueName, dir: finalDir }]);
+    getInstanceList(true);
+  };
 
   return (
-    <Card variant="elevated" padding={4}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      <Card variant="elevated" padding={12}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+          <div style={{ fontWeight: 600 }}>{t("LuminaUI.settings.game.gameDirsTitle")}</div>
+          <Button size="sm" variant="tonal" leftIcon={<LuFolderPlus size={14} />} onClick={handleAddGameDir}>
+            {t("LuminaUI.settings.game.addGameDir")}
+          </Button>
+        </div>
+        {dirs.length === 0 ? (
+          <EmptyState title={t("LuminaUI.settings.game.emptyDirs")} />
+        ) : (
+          dirs.map((d) => (
+            <OptionRow
+              key={d.dir}
+              title={d.name}
+              description={d.dir}
+              action={
+                <IconButton
+                  size="sm"
+                  icon={<LuTrash2 size={14} />}
+                  label={t("LuminaUI.common.delete")}
+                  onClick={() => {
+                    update(
+                      "localGameDirectories",
+                      dirs.filter((item) => item.dir !== d.dir)
+                    );
+                    getInstanceList(true);
+                  }}
+                />
+              }
+            />
+          ))
+        )}
+      </Card>
+
+      <Card variant="elevated" padding={4}>
       <OptionRow
         title={t("LuminaUI.settings.game.autoMemory")}
         action={
@@ -421,25 +482,49 @@ const GlobalGameSettings: React.FC = () => {
           </div>
         }
       />
-    </Card>
+      </Card>
+    </div>
   );
 };
 
 const JavaSettings: React.FC = () => {
   const { t } = useTranslation();
   const toast = useToast();
+  const navigate = useNavigate();
   const { config, update, getJavaInfos } = useLauncherConfig();
   const javaInfos = getJavaInfos() || [];
+  const extraPaths = config.extraJavaPaths || [];
+  const [mojangOpen, setMojangOpen] = useState(false);
+  const [mojangVersions, setMojangVersions] = useState<string[]>([]);
+  const [loadingMojang, setLoadingMojang] = useState(false);
+
+  const openMojangDialog = async () => {
+    setMojangOpen(true);
+    setLoadingMojang(true);
+    try {
+      const res = await ConfigService.fetchMojangJavaVersions();
+      if (res.status === "success") {
+        setMojangVersions(res.data || []);
+      } else {
+        toast({ title: res.message, description: res.details, status: "error" });
+      }
+    } finally {
+      setLoadingMojang(false);
+    }
+  };
 
   return (
     <Card variant="elevated" padding={12}>
-      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 10 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 10, gap: 8, flexWrap: "wrap" }}>
         <div style={{ fontWeight: 600 }}>
           {t("LuminaUI.settings.java.detectedTitle", { count: javaInfos.length })}
         </div>
-        <div style={{ display: "flex", gap: 8 }}>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <Button size="sm" variant="outlined" onClick={() => getJavaInfos(true)}>
             {t("LuminaUI.common.refresh")}
+          </Button>
+          <Button size="sm" variant="tonal" leftIcon={<LuDownload size={14} />} onClick={openMojangDialog}>
+            {t("LuminaUI.settings.java.downloadMojangJava")}
           </Button>
           <Button
             size="sm"
@@ -449,7 +534,7 @@ const JavaSettings: React.FC = () => {
               if (typeof selected === "string") {
                 const res = await ConfigService.validateJava(selected);
                 if (res.status === "success") {
-                  update("extraJavaPaths", [...(config.extraJavaPaths || []), selected]);
+                  update("extraJavaPaths", [...extraPaths, selected]);
                   getJavaInfos(true);
                 } else {
                   toast({ title: res.message, description: res.details, status: "error" });
@@ -461,14 +546,75 @@ const JavaSettings: React.FC = () => {
           </Button>
         </div>
       </div>
-      {javaInfos.map((j) => (
-        <OptionRow
-          key={j.execPath}
-          title={`Java ${j.majorVersion}`}
-          description={j.execPath}
-          action={<Tag tone="secondary">{j.arch}</Tag>}
-        />
-      ))}
+      {javaInfos.map((j) => {
+        const isExtra = extraPaths.includes(j.execPath);
+        return (
+          <OptionRow
+            key={j.execPath}
+            title={`Java ${j.majorVersion}`}
+            description={j.execPath}
+            action={
+              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <Tag tone="secondary">{j.arch}</Tag>
+                {isExtra && (
+                  <IconButton
+                    size="sm"
+                    icon={<LuTrash2 size={14} />}
+                    label={t("LuminaUI.settings.java.removeExtraJava")}
+                    onClick={() => {
+                      update(
+                        "extraJavaPaths",
+                        extraPaths.filter((p) => p !== j.execPath)
+                      );
+                      getJavaInfos(true);
+                    }}
+                  />
+                )}
+              </div>
+            }
+          />
+        );
+      })}
+
+      <Dialog
+        open={mojangOpen}
+        onClose={() => setMojangOpen(false)}
+        title={t("LuminaUI.settings.java.mojangJavaTitle")}
+      >
+        {loadingMojang ? (
+          <div style={{ display: "flex", justifyContent: "center", padding: 20 }}>
+            <CircularProgress size={24} />
+          </div>
+        ) : mojangVersions.length === 0 ? (
+          <EmptyState title={t("LuminaUI.settings.java.noMojangJava")} />
+        ) : (
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            {mojangVersions.map((ver) => (
+              <Card key={ver} variant="outlined" padding={10}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <span style={{ fontWeight: 600 }}>Java {ver}</span>
+                  <Button
+                    size="sm"
+                    variant="tonal"
+                    onClick={async () => {
+                      const res = await ConfigService.downloadMojangJava(ver);
+                      if (res.status === "success") {
+                        toast({ title: t("LuminaUI.downloads.added"), status: "success" });
+                        setMojangOpen(false);
+                        navigate("/downloads");
+                      } else {
+                        toast({ title: res.message, description: res.details, status: "error" });
+                      }
+                    }}
+                  >
+                    {t("LuminaUI.settings.java.downloadBtn")}
+                  </Button>
+                </div>
+              </Card>
+            ))}
+          </div>
+        )}
+      </Dialog>
     </Card>
   );
 };
@@ -617,7 +763,7 @@ export const SettingsRoutes: React.FC = () => {
 
       <Card variant="glass" padding={16} style={{ overflowY: "auto" }}>
         <Routes>
-          <Route index element={<GeneralSettings />} />
+          <Route index element={<Navigate to="general" replace />} />
           <Route path="general" element={<GeneralSettings />} />
           <Route path="appearance" element={<AppearanceSettings />} />
           <Route path="download" element={<DownloadSettings />} />
